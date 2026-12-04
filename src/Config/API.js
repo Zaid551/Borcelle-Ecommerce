@@ -8,6 +8,10 @@ export const api_config = {
     PROFILE: "/customer",
     CONTACT_US: "/contact",
     PRODUCT: "/product",
-    CATEGORY: "/category"
+    CATEGORY: "/category",
+    ORDER: "/order",
+    ADDRESS: "/address",
+    CART: "/cart",
+    FAVORITE: "/favorite"
   },
 }

@@ -5,11 +5,13 @@ import Slider from 'rc-slider';
 import 'rc-slider/assets/index.css';
 import RecommendedItems from '../Pages/Home/RecommendedItems'
 import Product from '../Components/Product';
-import { Link} from 'react-router-dom';
 import Pagination from '../Components/Pagination';
 import { ProductService } from '../Services/ProductsServices';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { FreeMode } from 'swiper/modules';
+import { Link, useSearchParams } from 'react-router-dom';
+import { api_config } from '../Config/API';
+
 const Products = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingCategory, setIsLoadingCategory] = useState(false);
@@ -44,10 +46,15 @@ const Products = () => {
     return parsedData?.data?.token;
   };
   const token = getToken()
-  const base_url = "https://training.tamkeen-dev.com/tamkeenstore/public/api"
-  const categoryPath = "/category"
+  const base_url = api_config.BASE_URL
+  const categoryPath = api_config.ENDPOINTS.CATEGORY
   const [categories, setCategories] = useState([])
-  const [selectedCategory, setSelectedCategory] = useState(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+const selectedCategory = Number(searchParams.get('category')) || null;
+const setSelectedCategory = (id) => {
+  if (id) setSearchParams({ category: id });
+  else setSearchParams({});
+};
   const callCategoryApi = (page = 1) =>{
     setIsLoadingCategory(true);
     fetch(`${base_url}${categoryPath}?page=${page}`, {
@@ -113,10 +120,7 @@ const displayProducts = allProducts.filter(product => {
   const price = Number(product.price);
   return price >= priceRange[0] && price <= priceRange[1];
 });
-  const [activeId, setActiveId] = useState(null);
-  const handleTab = (id) =>{
-    setActiveId(id)
-  }
+
   const swiperRef = useRef(null);
   return (
     <>
@@ -138,7 +142,12 @@ const displayProducts = allProducts.filter(product => {
                       className="category-swiper mb-3 px-3">
                       {categories.map(list => (
                         <SwiperSlide key={list.id} className="category-item">
-                          <button className={`category-btn ${activeId === list.id ? 'active' : ''} `} onClick={()=>{handleTab(list.id)}}>{list.name}</button>
+                          <button
+                            className={`category-btn ${selectedCategory === list.id ? 'active' : ''}`}
+                            onClick={() => setSelectedCategory(list.id)}
+                          >
+                            {list.name}
+                          </button>
                         </SwiperSlide>
                       ))}
                     </Swiper>

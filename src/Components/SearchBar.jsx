@@ -2,14 +2,15 @@ import React from 'react'
 import { Form, NavDropdown, Button } from 'react-bootstrap'
 import { useEffect, useState } from 'react';
 import { Search } from 'react-bootstrap-icons';
+import { api_config } from '../Config/API';
 
 export const SearchBar = ({input, setInput, setShowResults, setResults, variant}) => {
   const [allProducts, setAllProducts] = useState([])
   const [categories, setCategories] = useState([])
   const [categorySelected, setCategorySelected] = useState({id: null, name: "All category"})
-  const base_url = "https://training.tamkeen-dev.com/tamkeenstore/public/api"
-  const categoryPath = "/category"
-  const productPath = "/product"
+  const base_url = api_config.BASE_URL
+  const categoryPath = api_config.ENDPOINTS.CATEGORY
+  const productPath = api_config.ENDPOINTS.PRODUCT
   const callCategoryApi = () =>{
     fetch(`${base_url}${categoryPath}`)
     .then(res => {

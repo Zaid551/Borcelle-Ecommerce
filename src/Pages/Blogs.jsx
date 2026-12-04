@@ -8,7 +8,7 @@ import 'rc-slider/assets/index.css';
 import { Link } from 'react-router-dom'; 
 import Blog from '../Components/Blog';
 import RecommendedItems from '../Pages/Home/RecommendedItems'
-
+import { api_config } from '../Config/API';
 const Blogs = () => {
   const [activeId, setActiveId] = useState(null);
   const handleTab = (id) =>{
@@ -50,8 +50,8 @@ const Blogs = () => {
     setPriceRange(newValue);
   };
 
-  const base_url = "https://training.tamkeen-dev.com/tamkeenstore/public/api"
-  const categoryPath = "/category"
+  const base_url = api_config.BASE_URL
+  const categoryPath = api_config.ENDPOINTS.CATEGORY
   const [categories, setCategories] = useState([])
   const [selectedCategory, setSelectedCategory] = useState(null);
 

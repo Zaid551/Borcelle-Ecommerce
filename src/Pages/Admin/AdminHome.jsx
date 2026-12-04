@@ -5,6 +5,7 @@ import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, Legend 
 } from 'recharts';
+import { api_config } from '../../Config/API';
 const AdminHome = () => {
 const [data, setData] = useState({
     products: [],
@@ -13,7 +14,7 @@ const [data, setData] = useState({
     loading: true
   });
 
-  const base_url = "https://training.tamkeen-dev.com/tamkeenstore/public/api";
+  const base_url = api_config.BASE_URL;
 const getToken = () => {
     const parsedData = JSON.parse(localStorage.getItem('userData'));
     return parsedData?.data?.token;
@@ -27,21 +28,21 @@ useEffect(() => {
       'Authorization': `Bearer ${token}`
     }
   };
-  fetch(`${base_url}/product`, requestOptions)
+  fetch(`${base_url}${api_config.ENDPOINTS.PRODUCT}`, requestOptions)
     .then(res => res.json())
     .then(data => {
       const totalProducts = data.meta?.total || data.data?.length || 0;
       setData(prev => ({ ...prev, totalProductsCount: totalProducts, products: data.data }));
     })
     .catch(err => console.error("Products Fetch Error:", err));
-  fetch(`${base_url}/order`, requestOptions)
+  fetch(`${base_url}${api_config.ENDPOINTS.ORDER}`, requestOptions)
     .then(res => res.json())
     .then(data => {
       const totalOrders = data.meta?.total || 0;
       setData(prev => ({ ...prev, totalOrdersCount: totalOrders, orders: data.data }));
     })
     .catch(err => console.error("Orders Fetch Error:", err));
-  fetch(`${base_url}/category`, requestOptions)
+  fetch(`${base_url}${api_config.ENDPOINTS.CATEGORY}`, requestOptions)
     .then(res => res.json())
     .then(data => {
       setData(prev => ({ 

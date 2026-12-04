@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Table, Button, Card, Modal, Col, Form, Row } from 'react-bootstrap';
 import { PencilFill, Plus, Trash3Fill } from 'react-bootstrap-icons';
 import Pagination from '../../Components/Pagination';
-
+import { api_config } from '../../Config/API';
 const ManageCategories = () => {
   const getToken = () => {
     const parsedData = JSON.parse(localStorage.getItem('userData'));
@@ -21,8 +21,8 @@ const ManageCategories = () => {
   const [subCategories, setSubCategories] = useState([]); 
   const [parentName, setParentName] = useState(""); 
   
-  const base_url = "https://training.tamkeen-dev.com/tamkeenstore/public/api"
-  const categoryPath = "/category"
+  const base_url = api_config.BASE_URL
+  const categoryPath = api_config.ENDPOINTS.CATEGORY
 /////Category Fetch
   const callCategoryApi = (page = 1) =>{
     setIsLoading(true);

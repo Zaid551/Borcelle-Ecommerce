@@ -4,7 +4,7 @@ import DynamicModal from '../Components/DynamicModal';
 import {  useCart } from '../Contexts/CartContext';
 import { CreditCardFill, GeoAltFill, Trash3Fill, ChatLeftTextFill, TelephoneFill } from 'react-bootstrap-icons';
 import { useNavigate } from 'react-router-dom';
-
+import { api_config } from '../Config/API';
 const Checkout = () => {
   const navigate = useNavigate()
   const { cartItems, total, tax, discount, subTotal, handleRemoveItem, clearCart, couponCode } = useCart(); // جلب البيانات الحقيقية  // const cartItems = [
@@ -13,9 +13,9 @@ const Checkout = () => {
   const [addressId, setAddressId] = useState('');
   const [paymentType, setPaymentType] = useState('CASH');
   const [orderNote, setOrderNote] = useState('');
-  const base_url = "https://training.tamkeen-dev.com/tamkeenstore/public/api"
-  const addressPath = "/address"
-  const orderPath = "/order"
+  const base_url = api_config.BASE_URL
+  const addressPath = api_config.ENDPOINTS.ADDRESS
+  const orderPath = api_config.ENDPOINTS.ORDER
   const parsedData = JSON.parse(localStorage.getItem('userData'));
   const currentToken = parsedData.data?.token;
   useEffect(()=>{

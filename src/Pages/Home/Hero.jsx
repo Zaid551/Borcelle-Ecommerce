@@ -1,181 +1,270 @@
-import React, { useContext, useEffect, useRef, useState } from 'react'
-import {Container, Row, Col, Card, Button, Spinner } from 'react-bootstrap';
-import { PersonCircle } from 'react-bootstrap-icons';
+import React, { useContext, useEffect, useState } from 'react';
+import { Container, Row, Col, Button } from 'react-bootstrap';
+import {
+	PersonCircle,
+	Truck,
+	ShieldCheck,
+	ArrowRepeat,
+	Repeat,
+	Headset,
+} from 'react-bootstrap-icons';
 import { AuthContext } from '../../Contexts/AuthContext';
 import { Swiper, SwiperSlide } from 'swiper/react';
-import { FreeMode } from 'swiper/modules';
+import { Autoplay, Pagination, EffectFade, FreeMode } from 'swiper/modules';
 import { useNavigate } from 'react-router-dom';
+
+import 'swiper/css';
+import 'swiper/css/pagination';
+import 'swiper/css/effect-fade';
+import 'swiper/css/free-mode';
+
+import originalBanner from '../../assets/Banner-board-800x420 2.png';
+import { api_config } from '../../Config/API';
+
+const { BASE_URL, ENDPOINTS } = api_config;
+const DEFAULT_AVATAR = 'https://cdn-icons-png.flaticon.com/512/149/149071.png';
+
+const slides = [
+	{
+		id: 1,
+		label: 'TRENDING NOW',
+		title: 'Find Your Next Favorite',
+		description: 'Discover products picked just for you.',
+		button: 'Start Shopping',
+		image: originalBanner,
+		tone: 'hero-tone-brown',
+	},
+	{
+		id: 2,
+		label: 'LATEST COLLECTION',
+		title: 'Upgrade Your Everyday',
+		description: 'Explore the latest electronics and accessories.',
+		button: 'Explore Products',
+		image:
+			'https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=1200&q=80',
+		tone: 'hero-tone-pink',
+	},
+	{
+		id: 3,
+		label: 'SPECIAL OFFERS',
+		title: 'Great Products, Better Choices',
+		description: 'Find something you will love at Borcelle.',
+		button: 'Discover More',
+		image:
+			'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=80',
+		tone: 'hero-tone-dark',
+	},
+];
+
 const Hero = () => {
-  const navigate = useNavigate
-  const [isLoading, setIsLoading] = useState(false);
-  const base_url = "https://training.tamkeen-dev.com/tamkeenstore/public/api"
-  const categoryPath = "/category"
-  const [categories, setCategories] = useState([])
+	const navigate = useNavigate();
+	const { userInfo } = useContext(AuthContext);
+	const [categories, setCategories] = useState([]);
 
-  useEffect(()=>{
-    const callCategoryApi = () =>{
-      setIsLoading(true)
-      fetch(`${base_url}${categoryPath}`)
-      .then(res => {
-        if(!res.ok){
-          return res.json().then((serverError)=>{
-            throw new Error (serverError || 'Something went wrong!')
-          })
-        }
-        return res.json()
-      })
-      .then(data => {
-        if(data.data){
-          const validCategories = data.data.filter(cat => cat.name !== null).slice(1,10);
-          setCategories(validCategories);
-        }
-      })
-      .catch((err)=>{
-          console.error("Error fetching data:", err);
-      })
-      .finally(()=>{
-          setIsLoading(false)
-      })
-    }
-    callCategoryApi()
-  },[])
-  const {userInfo} = useContext(AuthContext)
-  const [activeId, setActiveId] = useState(null);
-  const handleTab = (id) =>{
-    setActiveId(id)
-  }
-  const swiperRef = useRef(null);
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 992);
+	const user = userInfo?.data;
+	const isLoggedIn = Boolean(user);
 
-  useEffect(() => {
-    const handleResize = () => {
-      const mobile = window.innerWidth < 992;
-      setIsMobile(mobile);
+	useEffect(() => {
+		const controller = new AbortController();
 
-      if (!mobile && swiperRef.current && !swiperRef.current.destroyed) {
-        swiperRef.current.destroy(true, true);
-      }
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-    const defaultAvatar = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
-    const userImage = userInfo?.data?.image;
-  return (
-    <section className='pt-3'>
-      <Container >
-        {isMobile
-          ? ( 
-            <Row className='mb-5 '>
-              <Col xs={12}>
-                <div className="categories-container ">
-                  <Swiper
-                    onSwiper={(swiper) => {
-                      swiperRef.current = swiper; 
-                    }}
-                    modules={[FreeMode]}
-                    freeMode= {true}
-                    slidesPerView={'auto'} 
-                    spaceBetween={10}
-                    className="category-swiper mb-3 px-3">
-                    {categories.map(list => (
-                      <SwiperSlide key={list.id} className="category-item">
-                        <button className={`category-btn ${activeId === list.id ? 'active' : ''} `} onClick={()=>{handleTab(list.id)}}>{list.name}</button>
-                      </SwiperSlide>
-                    ))}
-                  </Swiper>
-                </div>
-                <BannerContent type={"changeColor"}/>
-              </Col>
-            </Row>
-          )
-          : ( 
-        <Row className='border rounded-2 p-3 bg-white'>
-          <Col md={3}>
-            <div className="categories-container">
-              <Swiper
-                onSwiper={(swiper) => {
-                  swiperRef.current = swiper; 
-                }}
-                modules={[FreeMode]}
-                freeMode= {true}
-                slidesPerView={'auto'} 
-                spaceBetween={10}
-                className="category-swiper">
-                {isLoading ? (
-                  <div className="d-flex flex-column justify-content-center align-items-center gap-2 py-5 w-100">
-                    <Spinner animation="border" size="md" variant="danger" />
-                    <p className="text-muted">Loading categories...</p>
-                  </div>
-                ) : (
-                  categories.map(list => (
-                    <SwiperSlide key={list.id} className="category-item">
-                      <button 
-                        className={`category-btn ${activeId === list.id ? 'active' : ''}`} 
-                        onClick={() => handleTab(list.id)}
-                      >
-                        {list.name}
-                      </button>
-                    </SwiperSlide>
-                  ))
-                )}
-              </Swiper>
-              <Button variant="link" className="nav-link pink ps-3 ms-1 fw-medium" onClick={()=> navigate("/products")}>See all</Button>
-            </div>
-          </Col>
-          <Col md={6}>
-            <BannerContent />
-          </Col>
-          <Col md={3}>
-            <div className="p-3 rounded-2 mb-2 d-flex flex-column gap-2 " style={{background: "#ffe3ff"}}>
-              {userInfo
-                ? (
-                  <>
-                  <div className='d-flex flex-column align-items-center gap-2'>
-                    <div className="profile-img-container ">
-                      <img src={userImage || defaultAvatar}
-                        alt="Profile" 
-                        className="rounded-circle border border-4 border-white shadow-sm"
-                        style={{ width: '100px', height: '100px', objectFit: 'cover' }}
-                        onError={(e) => { e.target.src = defaultAvatar; }}
-                      />
-                    </div>
-                    <div className='text-center'>
-                      <h5 className=' m-3 mb-1'>Hello, <span className='pink-color fw-semibold '>{userInfo?.data?.name}</span></h5>
-                      <p>Let's get started</p>
-                    </div>
-                  </div>
-                  </>
-                )
-                :(<>
-                  <div className='d-flex gap-2'>
-                    <PersonCircle className="ml-4 pink-color fs-1" />
-                    <h6>Hi, user <br/> let's get stated</h6>
-                  </div>
-                  <div className='d-flex flex-column gap-2'>
-                    <Button variant="light" href='/user/signUp' className="btn-color w-100 rounded-3 text-white">Join now</Button>
-                    <Button variant="light" href='/user/login' className="w-100 pink rounded-3 ">Log in</Button>
-                  </div>
-                </>)
-              }
-            </div>
-            <div className="p-3 rounded-2 mb-2 text-white" style={{backgroundColor: "#F38332"}}>Get US $10 off<br/> with a new<br/> supplier</div>
-            <div className="p-3 rounded-2 text-white" style={{backgroundColor: "#F0728D"}}>Send quotes with<br/> supplier<br/> preferences</div>
-          </Col>
-        </Row>)
-        }
-      </Container>
-    </section>
-  )
-}
+		const fetchCategories = async () => {
+			try {
+				const response = await fetch(`${BASE_URL}${ENDPOINTS.CATEGORY}`, {
+					signal: controller.signal,
+				});
+				if (!response.ok) throw new Error('Unable to load categories.');
 
-const BannerContent = ({type}) => (
-  <Card className="banner text-white border-0 rounded-0 h-100">
-    <Card.ImgOverlay className="d-flex flex-column justify-content-center text-dark">
-      <Card.Title className="fs-4">Latest trending</Card.Title>
-      <Card.Text className="display-6 fw-bold">Electronic items</Card.Text>
-      <Button variant="light" className={`w-50 px-4 mt-2 ${type}`}>Learn more</Button>
-    </Card.ImgOverlay>
-  </Card>
-);
-export default Hero
+				const result = await response.json();
+				if (!Array.isArray(result?.data)) return;
+
+				setCategories(
+					result.data.filter(category => category?.name).slice(1, 10),
+				);
+			} catch (err) {
+				if (err.name !== 'AbortError') console.error('Categories error:', err);
+			}
+		};
+
+		fetchCategories();
+		return () => controller.abort();
+	}, []);
+
+	const goToProducts = () => navigate('/products');
+	const goToCategory = id => navigate(`/products?category=${id}`);
+
+	return (
+		<section className="hero-section">
+			<Container>
+				<Row className="g-3">
+					{/* Categories */}
+					<Col lg={3} className="hero-col-fill">
+						{/* Desktop: vertical list */}
+						<div className="hero-categories d-none d-lg-flex">
+							<div className="hero-categories-head">
+								<h5>Categories</h5>
+							</div>
+
+							<ul className="hero-categories-list custom-scrollbar">
+								{categories.map(category => (
+									<li key={category.id}>
+										<button onClick={() => goToCategory(category.id)}>
+											{category.name}
+										</button>
+									</li>
+								))}
+							</ul>
+
+							<button className="hero-categories-all" onClick={goToProducts}>
+								See all →
+							</button>
+						</div>
+
+						{/* Mobile: horizontal category slider */}
+						{categories.length > 0 && (
+							<div className="hero-chips d-lg-none">
+								<Swiper
+									modules={[FreeMode]}
+									freeMode={{ enabled: true, sticky: false }}
+									slidesPerView="auto"
+									spaceBetween={10}
+									grabCursor={true}
+								>
+									{categories.map(category => (
+										<SwiperSlide key={category.id} className="hero-chip-slide">
+											<button
+												className="hero-chip"
+												onClick={() => goToCategory(category.id)}
+											>
+												{category.name}
+											</button>
+										</SwiperSlide>
+									))}
+
+									<SwiperSlide className="hero-chip-slide">
+										<button
+											className="hero-chip hero-chip-all"
+											onClick={goToProducts}
+										>
+											See all →
+										</button>
+									</SwiperSlide>
+								</Swiper>
+							</div>
+						)}
+					</Col>
+
+					{/* Main slider */}
+					<Col lg={6} className="hero-col-fill">
+						<Swiper
+							modules={[Autoplay, Pagination, EffectFade]}
+							effect="fade"
+							fadeEffect={{ crossFade: false }}
+							loop
+							speed={800}
+							autoplay={{
+								delay: 4500,
+								disableOnInteraction: false,
+								pauseOnMouseEnter: true,
+							}}
+							pagination={{ clickable: true }}
+							className="main-hero-slider"
+						>
+							{slides.map(slide => (
+								<SwiperSlide key={slide.id}>
+									<div
+										className={`hero-slide ${slide.tone}`}
+										style={{ backgroundImage: `url("${slide.image}")` }}
+									>
+										<div className="hero-slide-overlay">
+											<div className="hero-slide-content">
+												<span className="hero-slide-label">{slide.label}</span>
+												<h1>{slide.title}</h1>
+												<p>{slide.description}</p>
+												<Button
+													className="hero-slide-button"
+													onClick={goToProducts}
+												>
+													{slide.button}
+													<span aria-hidden="true"> →</span>
+												</Button>
+											</div>
+										</div>
+									</div>
+								</SwiperSlide>
+							))}
+						</Swiper>
+					</Col>
+
+					{/* User + promos */}
+					<Col lg={3} className="d-none d-lg-flex flex-column">
+						<div className="hero-sidebar">
+							<div className="hero-user-card">
+								{isLoggedIn ? (
+									<>
+										<img
+											src={user.image || DEFAULT_AVATAR}
+											alt="User profile"
+											className="hero-user-avatar"
+											onError={e => {
+												e.currentTarget.onerror = null;
+												e.currentTarget.src = DEFAULT_AVATAR;
+											}}
+										/>
+										<h5>
+											Hello, <span>{user.name || 'there'}!</span>
+										</h5>
+										<p>Welcome back to Borcelle.</p>
+										<Button
+											className="hero-btn-primary"
+											onClick={() => navigate('/user/profile')}
+										>
+											My Account
+										</Button>
+									</>
+								) : (
+									<>
+										<PersonCircle className="hero-guest-icon" />
+										<h5>Welcome to Borcelle!</h5>
+										<p>Join us and discover your favorites.</p>
+										<div className="hero-auth-buttons">
+											<Button
+												className="hero-btn-primary"
+												onClick={() => navigate('/user/signUp')}
+											>
+												Join now
+											</Button>
+											<Button
+												className="hero-btn-outline"
+												onClick={() => navigate('/user/login')}
+											>
+												Log in
+											</Button>
+										</div>
+									</>
+								)}
+							</div>
+
+							<div className="hero-promo-card hero-promo-pink">
+								<span>EXCLUSIVE DEAL</span>
+								<h5>Discover great offers</h5>
+								<p>Find products you will love.</p>
+								<button onClick={goToProducts}>Explore now →</button>
+							</div>
+
+							<div className="hero-promo-card hero-promo-dark">
+								<span>SHOP WITH EASE</span>
+								<h5>Your favorites, all in one place</h5>
+								<p>Explore the Borcelle collection.</p>
+								<button onClick={goToProducts}>Shop now →</button>
+							</div>
+						</div>
+					</Col>
+				</Row>
+
+
+			</Container>
+		</section>
+	);
+};
+
+export default Hero;

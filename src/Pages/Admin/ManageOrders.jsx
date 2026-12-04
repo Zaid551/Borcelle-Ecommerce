@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Table, Badge, Card, Dropdown, Spinner, Modal } from 'react-bootstrap'; 
 import { Eye, TicketPerforated, Calendar4Event, Cash, CreditCard, Trash3Fill } from 'react-bootstrap-icons';
 import DynamicModal from '../../Components/DynamicModal';
+import { api_config } from '../../Config/API';
 
 const ManageOrders = () => {
   const getToken = () => {
@@ -24,8 +25,8 @@ const ManageOrders = () => {
       type: 'success',
       isConfirm: false
     });
-  const base_url = "https://training.tamkeen-dev.com/tamkeenstore/public/api";
-  const orderPath = "/order"; 
+  const base_url = api_config.BASE_URL;
+  const orderPath = api_config.ENDPOINTS.ORDER; 
 
   const callOrderApi = (page = 1) => {
     setIsLoading(true);

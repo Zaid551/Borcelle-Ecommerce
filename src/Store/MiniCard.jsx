@@ -12,11 +12,12 @@ export const MiniCard = ({product}) => {
         <div className="card-inner-content p-3">
           
           <div className="recommend-image text-center mb-2">
-            <img 
-              src={product.image || product.img} 
-              alt={product.description} 
-              className="img-fluid" 
+            <img
+              src={product.image || product.img}
+              alt={product.description}
+              className="img-fluid"
               style={{ height: "120px", objectFit: "contain" }}
+              loading="lazy"
             />
           </div>
           

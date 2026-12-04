@@ -19,10 +19,11 @@ const Product = ({viewMode, data}) => {
               {isGrid ? (
                 <>
                   <div className="modern-card-image-wrapper">
-                    <Card.Img 
-                      src={product.image} 
+                    <Card.Img
+                      src={product.image}
                       className="modern-card-image"
                       alt={product.name}
+                      loading="lazy"
                     />
                     <Button
                       onClick={() => toggleWishlist(product)}

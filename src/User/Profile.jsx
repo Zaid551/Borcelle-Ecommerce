@@ -9,6 +9,7 @@ import { ProductService } from "../Services/ProductsServices";
 import { AuthServices } from "../Services/Auth";
 import WishlistContent from "../Components/WishlistContent"
 import { WishlistContext } from "../Contexts/WishlistContext";
+import { api_config } from '../Config/API';
 
 const Profile = () => { 
   const location = useLocation()
@@ -21,9 +22,9 @@ const Profile = () => {
 }, [location]);
   const {wishlistItems} = useContext(WishlistContext);
   const navigate = useNavigate()
-  const base_url = "https://training.tamkeen-dev.com/tamkeenstore/public/api"
-  const addressPath = "/address"
-  const orderPath = "/order"
+  const base_url = api_config.BASE_URL
+  const addressPath = api_config.ENDPOINTS.ADDRESS
+  const orderPath = api_config.ENDPOINTS.ORDER
   const getToken = () => {
     const parsedData = JSON.parse(localStorage.getItem('userData'));
     return parsedData?.data?.token;
