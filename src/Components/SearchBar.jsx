@@ -21,7 +21,6 @@ export const SearchBar = ({input, setInput, setShowResults, setResults, variant}
       return res.json()
     })
     .then(data => {
-      console.log(data.data)
       if(data.code === 1){
         const validCategories = data.data.filter(cat => cat.name !== null);
         setCategories(validCategories);
@@ -31,7 +30,7 @@ export const SearchBar = ({input, setInput, setShowResults, setResults, variant}
         console.error("Error fetching data:", err);
     })
     .finally(()=>{
-        console.log("API Call Ended!!!!")
+        // API call completed
     })
   }
   const callProductApi = () => {
@@ -69,15 +68,12 @@ export const SearchBar = ({input, setInput, setShowResults, setResults, variant}
       }
     })
     .then((finalResults) => {
-      console.log("Total Products Fetched:", finalResults.length);
       setAllProducts(finalResults); 
     })
     .catch((err) => {
       console.error("Error fetching data:", err);
     })
-    .finally(() => {
-      console.log("API Call Ended!!!!");
-    });
+    .finally(() => {})
 };
 useEffect(() => {
   handleSearchAndFilter(input, categorySelected.id);

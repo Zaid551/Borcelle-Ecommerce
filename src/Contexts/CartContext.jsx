@@ -1,5 +1,6 @@
 import React, { createContext, useState, useEffect, useContext, useCallback } from 'react';
 import DynamicModal from '../Components/DynamicModal';
+import { api_config } from '../Config/API';
 
 const CartContext = createContext();
 
@@ -17,8 +18,8 @@ export const CartProvider = ({ children }) => {
     type: 'success',
     isConfirm: false
   });
-  const base_url = "https://training.tamkeen-dev.com/tamkeenstore/public/api";
-  const cartPath = "/cart";
+  const base_url = api_config.BASE_URL;
+  const cartPath = api_config.ENDPOINTS.CART || "/cart";
 
   const getToken = () => {
     const parsedData = JSON.parse(localStorage.getItem('userData'));
@@ -110,9 +111,8 @@ const addToCart = (product, quantity = null) => {
   })
   .then(res => res.json())
   .then(data => {
-    console.log(token)
     if (data.code === 1 || data.message === "success") {
-      fetchCartFromServer(); 
+      fetchCartFromServer();
     }
   })
   .catch(err => console.error("Error adding to cart:", err));

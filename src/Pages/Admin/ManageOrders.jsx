@@ -104,7 +104,7 @@ const handleViewDetails = (orderId) => {
       setShowDetailsModal(true);
     }
   })
-  .catch(err => console.log(err.message))
+  .catch(err => {})
   .finally(() => setIsLoading(false));
 };
 ////Order Cancel
@@ -158,7 +158,7 @@ const handleFinalCancelConfirm = () => {
       }, 500);
       } 
     })
-    .catch(err => console.log(err))
+    .catch(err => {})
     .finally(() => setIsLoading(false));
   }
 };

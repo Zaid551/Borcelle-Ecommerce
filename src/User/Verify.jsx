@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from 'react'
 import {Form, Button, Toast, ToastContainer } from 'react-bootstrap'
-import { useNavigate } from 'react-router'
+import { useNavigate } from 'react-router-dom'
 import OTPInput, { ResendOTP } from "otp-input-react";
 import DynamicModal from '../Components/DynamicModal';
 import { AuthContext } from '../Contexts/AuthContext';
@@ -53,7 +53,6 @@ const Verify = () => {
     const callVerifyAPI = ()=>{
         setError(null)
         setIsLoading(true)
-        console.log(OtpPayLoad)
         AuthServices.verify(OtpPayLoad)
         .then(async(data)=>{
             localStorage.setItem('userData', JSON.stringify(data))
@@ -74,7 +73,6 @@ const Verify = () => {
         setIsLoading(true)
         AuthServices.resend(OtpPayLoad)
         .then((data)=>{
-            console.log(data)
             setModalConfig({
                 show: true,
                 title: 'We sent it!',
@@ -104,7 +102,7 @@ const Verify = () => {
     };
     if(!tempUser) return null
         return (
-        <div style={{marginBlockStart: "120px"}} className='auth-info d-flex flex-column justify-content-center align-items-start px-5'>
+        <div className='auth-info auth-mt-verify d-flex flex-column justify-content-center align-items-start px-3 px-md-5'>
             <h5 className='text-dark font-setting fw-medium mb-3'>Verification</h5>
             <p className='font-setting fw-regular' style={{color: "#333333"}}>Enter the code we send to :  {tempUser}</p>
             <Form 

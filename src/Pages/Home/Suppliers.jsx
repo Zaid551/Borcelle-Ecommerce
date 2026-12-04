@@ -9,7 +9,7 @@ const Suppliers = () => {
     .then( res => {return res.json()})
     .then( data => setFlagsItems(data))
     .catch( err => console.error("Error loading flags items: ", err))
-    .finally(() => console.log("API CALL ENDED"))
+    .finally(() => {})
   },[])
   return (
     <section className='py-3 d-none d-lg-block'>

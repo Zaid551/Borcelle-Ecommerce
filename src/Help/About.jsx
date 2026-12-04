@@ -1,9 +1,11 @@
 import React, { useContext, useEffect, useState } from 'react'
-import {  Row, Col, Card, Breadcrumb } from 'react-bootstrap';
-import * as Icons from 'react-bootstrap-icons';
+import { Row, Col, Card, Breadcrumb } from 'react-bootstrap';
+import { BagHeart, RocketTakeoff, ShieldCheck } from 'react-bootstrap-icons';
 import { aboutImage } from '../Utility/ImagesPlace';
 import { AuthContext } from '../Contexts/AuthContext';
 import { Link } from 'react-router-dom';
+
+const iconMap = { BagHeart, RocketTakeoff, ShieldCheck };
 
 const About = () => {
   const {userInfo} = useContext(AuthContext)
@@ -20,23 +22,25 @@ const About = () => {
       console.error("Error loading features: ", err)
     })
     .finally(()=>{
-        console.log("Call API Ended")
+        // API call completed
     })
   },[])
   return (
     <div className='bg-white border' style={{borderRadius: "0 0 20px 20px"}}>
-      <Row className="align-items-center mb-5 pb-5 ps-5">
-        <Col lg={6}>
-          {userInfo && (<Breadcrumb className="mb-4  " style={{fontSize: '0.9rem'}}>
+      <Row className="align-items-center mb-5 pb-5 ps-3 ps-md-5">
+        <Col lg={12}>
+          {userInfo && (<Breadcrumb className="pt-3" style={{fontSize: '0.9rem'}}>
             <Breadcrumb.Item linkAs={Link} linkProps={{ to: "/" }}>
               Home
             </Breadcrumb.Item>
             <Breadcrumb.Item active>About Us</Breadcrumb.Item>
           </Breadcrumb>
           )}
-          <h6 className="pink-color fw-bold text-uppercase mb-3 mt-5">Borcelle</h6>
-          <h2 className="fw-bold mb-4" style={{ fontSize: '3rem', color: "#1C1C1C" }}>We provide the best <br /> shopping experience.</h2>
-          <p className="gray-800 fs-5 lh-lg">
+        </Col>
+        <Col lg={6}>
+          <h6 className="pink-color fw-bold text-uppercase mb-3 mt-4">Borcelle</h6>
+          <h2 className="fw-bold mb-4 pt-3 about-heading" style={{ color: "#1C1C1C" }}>We provide the best <br /> shopping experience.</h2>
+          <p className="gray-800 about-text lh-lg">
             Borcelle started with a simple idea: making high-quality products accessible to everyone. 
             We believe that shopping should be fun, easy, and reliable.<br/> Our team works tirelessly 
             to curate the best collections just for you.
@@ -52,9 +56,9 @@ const About = () => {
           </div>
         </Col>
       </Row>
-      <Row className="g-4 px-5 pb-5">
+      <Row className="g-4 px-3 px-md-5 pb-5">
         {features.map((item) => {
-          const IconComponent = Icons[item.iconName];
+          const IconComponent = iconMap[item.iconName];
 
           return (
             <Col xs={12} sm={6} md={4} key={item.id} className="mb-4 d-flex">

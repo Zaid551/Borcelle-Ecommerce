@@ -21,7 +21,7 @@ const MyWebsiteFooter = ({showSubscribe = true, showBanner = true}) => {
       console.error("Error loading Footer Section: ", err)
     })
     .finally(()=>{
-        console.log("Call API Ended")
+        // API call completed
     })
   },[])
   return (

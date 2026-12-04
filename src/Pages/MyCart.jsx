@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Container, Row, Col, Card, Button, Form, Image, InputGroup } from 'react-bootstrap';
 import { ArrowLeft, ShieldCheck, Truck, ChatLeftTextFill, CartPlusFill } from 'react-bootstrap-icons';
 import { CartPlus } from 'react-bootstrap-icons';
-import { useNavigate } from 'react-router';
+import { useNavigate } from 'react-router-dom';
 import { useCart } from '../Contexts/CartContext';
 
 const MyCart = () => {
@@ -53,7 +53,7 @@ const MyCart = () => {
     .then( res => {return res.json()})
     .then( data => setPaymentWays(data))
     .catch( err => console.error("Error loading flags items: ", err))
-    .finally(() => console.log("API CALL ENDED"))
+    .finally(() => {})
   },[])
   const goToCheckOut = ()=>{
     if(cartItems.length > 0){

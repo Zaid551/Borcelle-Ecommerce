@@ -3,7 +3,7 @@ import { Table, Button, Badge, Card, Modal, Col, Form, Row } from 'react-bootstr
 import { PencilFill, Plus, Trash3Fill, EyeFill } from 'react-bootstrap-icons';
 import Pagination from '../../Components/Pagination';
 import { ProductService } from '../../Services/ProductsServices';
-import { useNavigate } from 'react-router';
+import { useNavigate } from 'react-router-dom';
 import DynamicModal from '../../Components/DynamicModal';
 const ManageProducts = () => {
   const navigate = useNavigate()

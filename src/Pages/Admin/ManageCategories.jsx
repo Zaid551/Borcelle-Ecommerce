@@ -114,7 +114,6 @@ const ManageCategories = () => {
       url = `${base_url}${categoryPath}/${currentProductId}`;
       formData.append('_method', 'PUT'); 
     }
-    console.log(addCategoryForm)
     fetch(url, {
       method: 'POST', 
       headers: {

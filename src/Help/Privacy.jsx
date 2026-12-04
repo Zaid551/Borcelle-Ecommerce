@@ -18,11 +18,11 @@ const Privacy = () => {
           console.error("Error loading Privacy Policy: ", err)
         })
         .finally(()=>{
-            console.log("Call API Ended")
+            // API call completed
         })
       },[])
   return (
-    <div className='bg-white p-5 border' style={{borderRadius: "0 0 20px 20px"}}>
+    <div className='bg-white p-3 p-md-5 border' style={{borderRadius: "0 0 20px 20px"}}>
       {userInfo && (<Breadcrumb className="mb-4 " style={{fontSize: '0.9rem'}}>
           <Breadcrumb.Item linkAs={Link} linkProps={{ to: "/" }}>
             Home

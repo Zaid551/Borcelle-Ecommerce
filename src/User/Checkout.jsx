@@ -3,7 +3,7 @@ import { Button, Row, Col, Image, Form, Spinner } from 'react-bootstrap';
 import DynamicModal from '../Components/DynamicModal';
 import {  useCart } from '../Contexts/CartContext';
 import { CreditCardFill, GeoAltFill, Trash3Fill, ChatLeftTextFill, TelephoneFill } from 'react-bootstrap-icons';
-import { useNavigate } from 'react-router';
+import { useNavigate } from 'react-router-dom';
 
 const Checkout = () => {
   const navigate = useNavigate()
@@ -36,7 +36,6 @@ const Checkout = () => {
         return res.json()
       })
       .then(data => {
-        console.log(data.data)
         if(data.code === 1){
           setAddresses(data.data)
         }
@@ -126,7 +125,7 @@ const [modalConfig, setModalConfig] = useState({
 }
 const selectedAddress = addresses.find(a => a.id === parseInt(addressId));
   return (
-    <div className="checkout-card p-5 rounded-4 shadow-sm" >
+    <div className="checkout-card p-3 p-md-5 rounded-4 shadow-sm" >
       <div className="cart-items-list mb-4">
         {cartItems.map((item) => (
           <Row key={item.id} className="align-items-center mb-4 text-start g-0">

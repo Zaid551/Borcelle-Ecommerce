@@ -1,6 +1,6 @@
 import React from 'react'
 import { EmojiFrown, Eye } from 'react-bootstrap-icons'
-import { useNavigate } from 'react-router'
+import { useNavigate } from 'react-router-dom'
 
 const SearchList = ({results, setShowResults}) => {
   const navigate = useNavigate()

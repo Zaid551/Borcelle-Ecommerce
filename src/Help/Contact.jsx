@@ -76,7 +76,7 @@ const Contact = () => {
         <p className="text-muted">We would be happy to hear from you at any time...</p>
       </div>
       
-      <Form onSubmit={handleContactSubmit}  className='w-100 px-5 py-3'>        
+      <Form onSubmit={handleContactSubmit}  className='w-100 px-3 px-md-5 py-3'>        
         <Form.Group className='mb-4' >
           <div className='d-flex align-items-center flex-nowrap p-3' style={{ border: '1px solid #dee2e6', borderRadius: '6px', overflow: 'hidden' }}>
               <Form.Control 

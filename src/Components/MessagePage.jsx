@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
 import { Container, Row, Col, Form, Button, Breadcrumb } from 'react-bootstrap';
 import { SendFill, ChatLeftDotsFill } from 'react-bootstrap-icons';
-import { Link } from 'react-router';
+import { Link } from 'react-router-dom';
 import { AuthContext } from '../Contexts/AuthContext';
 
 const MessagePage = () => {

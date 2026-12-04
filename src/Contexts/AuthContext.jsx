@@ -1,83 +1,124 @@
-import {createContext, useCallback, useEffect, useState } from 'react'
+import { createContext, useCallback, useEffect, useState } from 'react';
+import { api_config } from '../Config/API';
 
-export const AuthContext = createContext()
+export const AuthContext = createContext(null);
 
-export const AuthProvider = ({children}) => {
-  const [userInfo, setUserInfo] = useState(() => {
+const safeParseUserData = () => {
+  try {
     const savedData = localStorage.getItem('userData');
     return savedData ? JSON.parse(savedData) : null;
-  });
+  } catch {
+    return null;
+  }
+};
+
+export const AuthProvider = ({ children }) => {
+  const [userInfo, setUserInfo] = useState(safeParseUserData);
   const [loading, setLoading] = useState(true);
-  const base_url = "https://training.tamkeen-dev.com/tamkeenstore/public/api"
-  const customerPath = "/customer"
+
+  const base_url = api_config.BASE_URL;
+  const customerPath = api_config.ENDPOINTS.PROFILE;
+
   const getToken = () => {
-    const parsedData = JSON.parse(localStorage.getItem('userData'));
-    return parsedData?.data?.token;
+    const parsedData = safeParseUserData();
+    return parsedData?.data?.token ?? null;
   };
-  const token = getToken()
-// Hook useCallback: We use it to prevent this function(fetchUserProfile) from changing as long as nothing important is affected."
+
+  const token = getToken();
+
+  const logout = useCallback(() => {
+    try {
+      localStorage.removeItem('userData');
+      localStorage.removeItem('token');
+      localStorage.removeItem('wishlist');
+    } catch {
+      // تجاهل أخطاء التخزين إن وُجدت
+    }
+    setUserInfo(null);
+  }, []);
+
   const fetchUserProfile = useCallback(() => {
-    const savedData = localStorage.getItem('userData');
-    const parsedData = savedData ? JSON.parse(savedData) : null;
+    const parsedData = safeParseUserData();
+
     if (!token) {
       setLoading(false);
       return;
     }
+
+    setLoading(true);
+
     fetch(`${base_url}${customerPath}`, {
-      method: "GET",
+      method: 'GET',
       headers: {
-        "Accept": "application/json",
-        "Authorization": `Bearer ${token}`
-      }
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
     })
-    .then(res => {
-      if(!res.ok){
-        if (res.status === 401) {
-          logout(); 
-          throw new Error("Unauthorized");
+      .then((res) => {
+        if (!res.ok) {
+          if (res.status === 401) {
+            logout();
+            throw new Error('Unauthorized');
+          }
+          return res.json().then((serverError) => {
+            const msg =
+              serverError?.message ||
+              serverError?.error ||
+              serverError?.detail ||
+              'Something went wrong!';
+            throw new Error(msg);
+          });
         }
-        return res.json().then((serverError)=>{
-          throw new Error (serverError || 'Something went wrong!')
-        })
-      }
-      return res.json()
-    })
-    .then(data => {
-      if (data.message === "success") {
-        const updatedData = { 
-          ...parsedData, 
-          data: { ...parsedData.data, ...data.data.user } 
-        };
-        
-        setUserInfo(updatedData);
-        localStorage.setItem('userData', JSON.stringify(updatedData));
-      }
-    })
-    .catch(err => console.error("Auth API Error:", err))
-    .finally(() => setLoading(false));
-  }, [token]);
+        return res.json();
+      })
+      .then((data) => {
+        if (data?.message === 'success' && data?.data?.user) {
+          const updatedData = {
+            ...(parsedData || {}),
+            data: {
+              ...(parsedData?.data || {}),
+              ...data.data.user,
+            },
+          };
+
+          setUserInfo(updatedData);
+          try {
+            localStorage.setItem('userData', JSON.stringify(updatedData));
+          } catch {
+            // تجاهل أخطاء التخزين
+          }
+        }
+      })
+      .catch((err) => {
+        console.error('Auth API Error:', err);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, [token, base_url, customerPath, logout]);
 
   useEffect(() => {
     fetchUserProfile();
   }, [fetchUserProfile]);
-  const updateUserData = (data) => {
-      setUserInfo(data); 
-      if(data) {
-          localStorage.setItem('userData', JSON.stringify(data));
+
+  const updateUserData = useCallback((data) => {
+    setUserInfo(data);
+    try {
+      if (data) {
+        localStorage.setItem('userData', JSON.stringify(data));
       } else {
-          localStorage.removeItem('userData');
+        localStorage.removeItem('userData');
       }
+    } catch {
+      // تجاهل أخطاء التخزين
     }
-  const logout = ()=>{
-    localStorage.removeItem("userData")
-    localStorage.removeItem("token")
-    localStorage.removeItem("wishlist");
-    localStorage.clear();
-    setUserInfo(null)
-  }
+  }, []);
+
   return (
-    <AuthContext.Provider value={{userInfo, setUserInfo, updateUserData, logout, loading}}>
+    <AuthContext.Provider
+      value={{ userInfo, setUserInfo, updateUserData, logout, loading }}
+    >
       {children}
     </AuthContext.Provider>
-  )
-}
+  );
+};

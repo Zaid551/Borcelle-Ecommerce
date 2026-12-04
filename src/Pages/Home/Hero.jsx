@@ -4,7 +4,7 @@ import { PersonCircle } from 'react-bootstrap-icons';
 import { AuthContext } from '../../Contexts/AuthContext';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { FreeMode } from 'swiper/modules';
-import { useNavigate } from 'react-router';
+import { useNavigate } from 'react-router-dom';
 const Hero = () => {
   const navigate = useNavigate
   const [isLoading, setIsLoading] = useState(false);

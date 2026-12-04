@@ -19,12 +19,12 @@ const Faq = () => {
         console.error("Error loading FAQ: ", err)
       })
       .finally(()=>{
-          console.log("Call API Ended")
+          // API call completed
       })
     },[])
   return (
     <div className='bg-white border' style={{borderRadius: "0 0 20px 20px"}}>
-      <Row className='align-items-center mb-5 pb-5 ps-5'>
+      <Row className='align-items-center mb-5 pb-5 ps-3 ps-md-5'>
         <Col lg={12}>
           {userInfo && (<Breadcrumb className="pt-3" style={{fontSize: '0.9rem'}}>
             <Breadcrumb.Item linkAs={Link} linkProps={{ to: "/" }}>

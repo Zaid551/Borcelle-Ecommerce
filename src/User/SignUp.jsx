@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Button, Form, Alert } from 'react-bootstrap'
 import { Envelope, Image, PersonCircle, Telephone, ExclamationCircle, ExclamationSquare } from 'react-bootstrap-icons'
-import { useNavigate } from 'react-router'
+import { useNavigate } from 'react-router-dom'
 import { AuthServices } from '../Services/Auth'
 import DynamicModal from '../Components/DynamicModal'
 
@@ -30,7 +30,6 @@ const SignUp = () => {
     setIsLoading(true)
     AuthServices.register(registerData)
     .then((data)=>{
-      console.log(data)
       setModalConfig({
         show: true,
         title: 'Successfully...',
@@ -57,12 +56,11 @@ const handleImageChange = (e) => {
         });
         const objectUrl = URL.createObjectURL(file);
         setPreview(objectUrl);
-        console.log("Preview URL:", objectUrl);
     }
     if (preview) URL.revokeObjectURL(preview);
 };
     return (
-        <div style={{marginBlockStart: "180px"}} className='auth-info d-flex flex-column justify-content-center align-items-start px-5'>
+        <div className='auth-info auth-mt-signup d-flex flex-column justify-content-center align-items-start px-3 px-md-5'>
             <h5 className='text-dark font-setting fw-medium mb-3'>Fill your information</h5>
             <p className='gray-900 font-setting fw-regular'>Enter your details</p>
             <Form onSubmit={handleRegisterSubmit}  className='w-100 my-3'>

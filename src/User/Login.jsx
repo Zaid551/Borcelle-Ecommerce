@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react'
 import { Button, Form, Alert } from 'react-bootstrap'
 import { ExclamationSquare, Telephone, ExclamationCircle } from 'react-bootstrap-icons'
-import { useNavigate } from 'react-router'
+import { useNavigate } from 'react-router-dom'
 import { AuthContext } from '../Contexts/AuthContext'
 import { AuthServices } from '../Services/Auth'
 import DynamicModal from '../Components/DynamicModal'
@@ -59,7 +59,7 @@ const Login = () => {
         })
     }
     return (
-        <div className='auth-info d-flex flex-column justify-content-center align-items-start px-5'>
+        <div className='auth-info d-flex flex-column justify-content-center align-items-start px-3 px-md-5'>
             <h5 className='text-dark font-setting fw-medium mb-3'>Welcome!</h5>
             <p className='gray-900 font-setting fw-regular'>Please Log in to continue</p>
             <Form onSubmit={handleLoginSubmit} className='w-100 my-3'>

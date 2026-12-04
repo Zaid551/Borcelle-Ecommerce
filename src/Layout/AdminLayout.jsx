@@ -1,7 +1,6 @@
 import React from 'react';
 import { Container, Row, Col, Nav, Button, Offcanvas, Navbar } from 'react-bootstrap';
-import { Link, Outlet } from 'react-router-dom';
-import { NavLink, useNavigate} from 'react-router';
+import { Link, Outlet, NavLink, useNavigate} from 'react-router-dom';
 import { logo } from '../Utility/ImagesPlace';
 import { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '../Contexts/AuthContext';

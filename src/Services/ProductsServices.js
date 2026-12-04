@@ -72,9 +72,8 @@ export const ProductService = {
   handleResponse: async function(res) {
     const data = await res.json();
     if(!res.ok){
-      return res.json().then((serverError)=>{
-        throw new Error (serverError || 'Something went wrong!')
-      })
+      const errorMessage = data.message || data.error || data.detail || 'Something went wrong!';
+      throw new Error(errorMessage);
     }
     return data;
   }

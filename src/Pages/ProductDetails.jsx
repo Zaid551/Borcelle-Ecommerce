@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Container, Row, Col, Card, Button, Table, Breadcrumb, Modal } from 'react-bootstrap';
 import { StarFill, HeartFill, Heart, Basket3, ChatLeftText, Eye} from 'react-bootstrap-icons';
-import { useParams } from 'react-router';
+import { useParams } from 'react-router-dom';
 import { useContext } from "react";
 import { WishlistContext } from '../Contexts/WishlistContext';
 import { Swiper, SwiperSlide } from 'swiper/react';
@@ -34,14 +34,13 @@ const ProductDetails = () => {
     const callDetailsApi = () => {
       ProductService.getProductById(id)
       .then(data => {
-        console.log(data.data)
         setDetails(data.data)
       })
       .catch((err)=>{
           console.error("Error fetching data:", err);
       })
       .finally(()=>{
-          console.log("API Call Ended!!!!")
+          // API call completed
       })
     }
     if(id){

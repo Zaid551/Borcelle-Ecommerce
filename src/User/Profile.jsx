@@ -1,6 +1,6 @@
 import { Row, Col, Button, Alert, Form, Tab, Nav, Modal, Spinner, Table, Card, Badge } from "react-bootstrap";
 import { CaretRightFill, Cash, PencilSquare, ExclamationCircle, ExclamationSquare, BoxArrowRight, Telephone, GeoAltFill, PhoneFill, BuildingFill, SignpostSplitFill, Pencil, PencilFill, GeoFill, Trash3Fill, CartCheckFill, CartDashFill, Cart, CartFill, CartPlusFill, BoxFill, BookmarksFill, Map, MapFill, Eye, ThreeDotsVertical, EyeFill, EmojiFrownFill, Calendar4Event, TicketPerforated, HeartFill } from "react-bootstrap-icons";
-import { useLocation, useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useContext, useEffect, useState } from "react";
 import { AuthContext } from "../Contexts/AuthContext";
 import DynamicModal from "../Components/DynamicModal";
@@ -163,7 +163,6 @@ useEffect(()=>{
         return res.json()
       })
       .then(data => {
-        console.log(data.data)
         if(data.code === 1){
           setAddresses(data.data)
         }
@@ -194,7 +193,6 @@ useEffect(()=>{
     const url = isEditAddressMode ? `${base_url}${addressPath}/${currentAddressId}` : `${base_url}${addressPath}`;
     const callApiAddress = () => {
       setIsLoading(true);
-      console.log("Data to be sent:", addressData);
       fetch(url, {
         method: method,
         headers: {
@@ -213,7 +211,6 @@ useEffect(()=>{
         return res.json()
         })
       .then((data) => {
-        console.log( data);
         if (data.code === 1) {
           if (isEditAddressMode) {
             setAddresses(prev => prev.map(addr => addr.id === currentAddressId ? data.data : addr));
@@ -305,7 +302,7 @@ const handleRemoveAddress = (addressId) => {
       console.error("Error loading features:", err)
     })
     .finally(()=>{
-        console.log("Call API Ended")
+        // API call completed
     })
   },[])
   const [showModal, setShowModal] = useState(false)
@@ -429,7 +426,7 @@ const handleFinalCancelConfirm = () => {
       }, 500);
       } 
     })
-    .catch(err => console.log(err))
+    .catch(err => {})
     .finally(() => setIsLoading(false));
   }
 };
@@ -523,7 +520,7 @@ const handleFinalCancelConfirm = () => {
   });
 };
 if (loading) return (<>
-    <Card className="text-center p-5 border-0 bg-transparent">
+    <Card className="text-center p-4 p-md-5 border-0 bg-transparent">
       <Card.Body>
         <div className="display-1 mb-3"><Spinner animation="border pink-color" size="md" variant="danger" /></div>
         <Card.Title className="h5 text-muted">Loading Profile...</Card.Title>

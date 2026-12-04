@@ -67,7 +67,6 @@ const Products = () => {
       return res.json()
     })
     .then(data => {
-      console.log(data.data)
       if(data.data){
         setCategories(data.data)
       }
@@ -94,7 +93,6 @@ const Products = () => {
           token: token
         })
       .then(data => {
-        console.log(data.data)
         if(data.data){
           setAllProducts(data.data)
           setMeta(data.meta)

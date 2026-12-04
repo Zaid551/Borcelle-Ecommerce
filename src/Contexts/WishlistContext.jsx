@@ -1,11 +1,12 @@
 import { createContext, useEffect, useState } from 'react'
 import DynamicModal from '../Components/DynamicModal'
+import { api_config } from '../Config/API'
 
 export const WishlistContext = createContext()
 
 export const WishlistProvider = ({children}) => {
-  const base_url = "https://training.tamkeen-dev.com/tamkeenstore/public/api"
-  const favoritePath = "/favorite"
+  const base_url = api_config.BASE_URL;
+  const favoritePath = api_config.ENDPOINTS.FAVORITE || "/favorite";
   const [wishlistItems, setWishlistItems] = useState([]);
     const [modalConfig, setModalConfig] = useState({
       show: false,
@@ -43,16 +44,15 @@ export const WishlistProvider = ({children}) => {
             return res.json()
           })
       .then((data) => {
-        console.log(data);
         if (data.message === "success" && data.data) {
           setWishlistItems(data.data);
         }
       })
       .catch((err) => {
-        console.error("Error fetching data:", err.message);
+        // Error handled by UI
       })
       .finally(() => {
-        console.log("Wishlist API Call Ended!!!!");
+        // API call completed
       });
     }
     callApiShowFavorite()
@@ -99,14 +99,13 @@ export const WishlistProvider = ({children}) => {
             return res.json()
           })
       .then((data) => {
-        console.log(data);
         setWishlistItems(prev => [...prev, { ...product, favorite_id: data.data?.id }]);
       })
       .catch((err) => {
-        console.error("Error fetching data:", err.message);
+        // Error handled by UI
       })
       .finally(() => {
-        console.log("API Call Ended!!!!");
+        // API call completed
       });
     }
     callApiStoreFavorite()
@@ -129,20 +128,18 @@ export const WishlistProvider = ({children}) => {
         return res.json()
         })
       .then((data) => {
-        console.log( data);
         if (data.message === "success") {
           setWishlistItems(prev => prev.filter(item => {
             const actualId = item.product ? item.product.id : item.id;
             return actualId !== favoriteId;
           }));
-        console.log("Done");
         }
       })
       .catch((err) => {
-        console.error("Error fetching data:", err.message);
+        // Error handled by UI
       })
       .finally(() => {
-        console.log("API Call Ended!!!!");
+        // API call completed
       });
     }
     callApiDeleteFromCart()

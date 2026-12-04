@@ -11,7 +11,7 @@ const WishlistContent = () => {
 
   if (wishlistItems.length === 0) {
     return (
-      <Card className="text-center p-5 border-0 bg-transparent fade-in">
+      <Card className="text-center p-4 p-md-5 border-0 bg-transparent fade-in">
         <Card.Body className='empty-state-container'>
           <div className="display-1 pink-color opacity-75 mb-3"><HeartFill /></div>
           <Card.Title className="h5 text-muted">Your Wishlist is Empty</Card.Title>

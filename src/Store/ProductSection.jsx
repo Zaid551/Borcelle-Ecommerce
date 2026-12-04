@@ -3,7 +3,7 @@ import { Swiper, SwiperSlide } from 'swiper/react';
 import 'swiper/css';
 import { Button, Col, Container, Row } from 'react-bootstrap';
 import ProductCard from './ProductCard';
-import { useNavigate } from 'react-router';
+import { useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'react-bootstrap-icons';
 import { ProductService } from '../Services/ProductsServices';
 import ProductSkeleton from '../Components/ProductSkeleton';

@@ -3,11 +3,11 @@ import Nav from 'react-bootstrap/Nav';
 import Navbar from 'react-bootstrap/Navbar';
 import Button from 'react-bootstrap/Button';
 import Offcanvas from 'react-bootstrap/Offcanvas';
-import {Book, Box, Box2, Box2Fill, BoxSeam, Cart, CartFill, ChatLeftTextFill, ExclamationCircle, Headphones, Heart, HeartFill, HouseDoor, HouseFill, List, People, PersonAdd, PersonFill, QuestionCircle, Trash3Fill } from 'react-bootstrap-icons';
+import {Book, Box, Box2, Box2Fill, BoxSeam, Cart, CartFill, CartX, ChatLeftTextFill, ExclamationCircle, Headphones, Heart, HeartFill, HouseDoor, HouseFill, List, People, PersonAdd, PersonFill, QuestionCircle, Trash3Fill } from 'react-bootstrap-icons';
 import { logo } from '../Utility/ImagesPlace';
 import { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '../Contexts/AuthContext';
-import { NavLink, useNavigate} from 'react-router';
+import { NavLink, useNavigate} from 'react-router-dom';
 import { useCart } from '../Contexts/CartContext';
 import { WishlistContext } from '../Contexts/WishlistContext';
 import { SearchBar } from './SearchBar';
@@ -221,6 +221,20 @@ const MyWebsiteNavbar = ({showContent = true}) => {
           <Offcanvas.Title className="fw-bold">Your Shopping Bag ({cartCount})</Offcanvas.Title>
         </Offcanvas.Header>
         <Offcanvas.Body className="p-0">
+          {cartItems.length === 0 ? (
+            <div className="d-flex flex-column align-items-center justify-content-center text-center min-vh-75 px-4 py-5 empty-state-container">
+              <CartX size={64} className="pink-color opacity-50 mb-3" />
+              <h5 className="fw-bold text-muted mb-2">Your cart is empty</h5>
+              <p className="text-muted small mb-4">Looks like you haven't added anything to your cart yet.</p>
+              <Button
+                onClick={() => { handleCartClose(); navigate('/products'); }}
+                className="send-btn rounded-2 border-0 pink-bg text-white px-4 py-2"
+              >
+                Start Shopping
+              </Button>
+            </div>
+          ) : (
+          <>
           <div className="cart-items-list flex-grow-1 px-4 py-3 overflow-auto">
             {cartItems.map((item) => (
               <Row key={item.id} className="align-items-center mb-4 g-3 border-bottom pb-4 border-light">
@@ -275,6 +289,8 @@ const MyWebsiteNavbar = ({showContent = true}) => {
               View Cart
             </Button>
           </div>
+          </>
+          )}
         </Offcanvas.Body>
       </Offcanvas>
     </>
