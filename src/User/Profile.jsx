@@ -741,7 +741,7 @@ if (loading) return (<>
 
                       <Col md={12}>
                         <Form.Group>
-                          <Form.Label className="text-uppercase small fw-bold text-muted">Phone Number *</Form.Label>
+                          <Form.Label className="text-uppercase small fw-bold text-muted">Phone Number</Form.Label>
                           <Form.Control
                             className={`form-control py-3 shadow-none ${isEditMode ? 'border-1 border-pink-forProfile' : 'border-0'}`}
                             onChange= {(e)=>{
@@ -770,25 +770,30 @@ if (loading) return (<>
                       </Col>
                       <Col lg={12}>
                       {error && <Alert variant="danger" onClose={() => setError(null)} dismissible>{error}</Alert>}
-                      {!isEditMode ? (
-                        <Button 
-                          type="button" 
-                          onClick={(e) => {e.preventDefault(); setIsEditMode(true)}} 
-                          className="send-btn py-3 px-2 w-25 fw-bold border-0 shadow-sm"
-                        >
-                          <PencilSquare size={20} className="me-2"/>
-                          Edit
-                        </Button>
-                      ) : (
-                        <Button 
-                          type="submit" 
-                          form="profileForm"
-                          disabled={isLoading}
-                          className="send-btn py-3 px-2 w-25 fw-bold border-0 shadow-sm"
-                        >
-                          {isLoading ? "Saving..." : "Save Changes"}
-                        </Button>
-                      )}
+                      
+{!isEditMode ? (
+  <Button
+    type="button"
+    onClick={(e) => {
+      e.preventDefault();
+      setIsEditMode(true);
+    }}
+    className="send-btn profile-action-btn py-3 px-4 fw-bold border-0 shadow-sm"
+  >
+    <PencilSquare size={18} />
+    Edit
+  </Button>
+) : (
+  <Button
+    type="submit"
+    form="profileForm"
+    disabled={isLoading}
+    className="send-btn profile-action-btn py-3 px-4 fw-bold border-0 shadow-sm"
+  >
+    {isLoading ? "Saving..." : "Save Changes"}
+  </Button>
+)}
+
                       </Col>
                     </Row>
                   </Form>
