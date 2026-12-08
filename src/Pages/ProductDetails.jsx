@@ -171,7 +171,7 @@ const ProductDetails = () => {
               </div>
             )}
 
-            <h4 className="fw-bold mb-3 product-title text-dark">{details.name}</h4>
+            <h4 className="fw-bold mb-3 product-title text-break text-dark">{details.name}</h4>
             
             <div className="d-flex align-items-center gap-2 mb-4" style={{fontSize: "16px"}}>
               {[...Array(5)].map((_, i) => (
@@ -190,7 +190,7 @@ const ProductDetails = () => {
             </div>
             <div className="price-container rounded-3 p-3 mb-4" 
                 style={isMobile ? {backgroundColor : "#F7FAFC"} : {backgroundColor : "#FF901710"}}>
-              <div className="d-flex align-items-baseline gap-2">
+              <div className="d-flex align-items-baseline gap-2 flex-wrap">
                 <h2 className="fw-bold mb-0" style={{ color: "#FA3434", fontSize: "24px" }}>
                   ${details.price?.toLocaleString()}
                 </h2>
@@ -268,7 +268,7 @@ const ProductDetails = () => {
                 </tr>
                 <tr className='border-bottom'>
                   <td className="ps-0 py-1 text-nowrap">Color:</td>
-                  <td className="pb-2 gap-3 d-flex justify-content-start align-items-center">
+                  <td className="pb-2 gap-3 d-flex flex-wrap justify-content-start align-items-center">
                     {details.colors && details.colors.length > 0
                     ? (<>
                       {details.colors.map(color => (

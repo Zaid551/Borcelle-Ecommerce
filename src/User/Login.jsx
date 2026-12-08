@@ -59,12 +59,12 @@ const Login = () => {
         })
     }
     return (
-        <div className='auth-info d-flex flex-column justify-content-center align-items-start px-3 px-md-5'>
-            <h5 className='text-dark font-setting fw-medium mb-3'>Welcome!</h5>
-            <p className='gray-900 font-setting fw-regular'>Please Log in to continue</p>
-            <Form onSubmit={handleLoginSubmit} className='w-100 my-3'>
+        <div>
+            <h2 className='auth-title font-setting'>Welcome!</h2>
+            <p className='auth-subtitle font-setting'>Please Log in to continue</p>
+            <Form onSubmit={handleLoginSubmit} className='w-100 mt-4'>
                 <Form.Group >
-                  <div className='d-flex align-items-center flex-nowrap p-3 ' style={{ border: '1px solid #dee2e6', borderRadius: '6px', overflow: 'hidden' }}>
+                  <div className='auth-field'>
                     <Form.Control 
                       type="text" 
                       id="phone"
@@ -108,7 +108,6 @@ const Login = () => {
                     : "Log in"}
                 </Button>
             </Form>
-            <p className='text-dark font-setting fw-medium mt-3 text-center'>Don't have an account? <span className='pink fw-bold' style={{cursor: "pointer"}} onClick={()=>{navigate("/user/signUp")}}>Create one</span></p>
             <DynamicModal 
               show= {modalConfig.show}
               handleClose={() => setModalConfig({ ...modalConfig, show: false })}

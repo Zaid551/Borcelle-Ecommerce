@@ -1,0 +1,56 @@
+/* MiniCard: كارد المنتج المصغّر (Recommended items)
+   الموبايل: بادينغ صغير + صورة مربعة بعرض الكارد. الديسكتوب: نفس الشكل القديم. */
+.mini-card-body {
+  padding: .5rem;
+}
+.mini-card-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  margin-bottom: .5rem;
+}
+.mini-card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform .4s ease;
+}
+.mini-card-price {
+  font-size: 1rem;
+  margin: 0 0 .25rem;
+}
+.mini-card-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  height: calc(2 * 1.35em);
+}
+
+@media (min-width: 992px) {
+  .mini-card-body {
+    padding: 1rem;
+  }
+  .mini-card-image {
+    aspect-ratio: auto;
+    height: 30vh;
+    min-height: 10vh;
+  }
+  .mini-card-image img {
+    width: auto;
+    max-width: 100%;
+    height: 120px;
+  }
+  .mini-card-price {
+    font-size: 1rem;
+    margin-top: .5rem;
+  }
+  .mini-card-desc {
+    font-size: 13px;
+  }
+}

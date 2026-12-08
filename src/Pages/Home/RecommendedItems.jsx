@@ -41,19 +41,32 @@ const RecommendedItems = ({title}) => {
       <Container className='mt-3'>
         <h4 className="fw-semibold mb-3">{title || "Recommended items"}</h4>
         {isMobile ? (
-          <Swiper
-            modules={[Pagination, Autoplay]}
-            spaceBetween={15}
-            slidesPerView={3}
-            pagination={{ clickable: true }}
-            className="pb-5"
-          >
-            {products.map((product) => (
-              <SwiperSlide key={product.id} className="d-flex h-auto">
-                <MiniCard product={product} />
-              </SwiperSlide>
-            ))}
-          </Swiper>
+          isLoading ? (
+            <Row className="g-2 row-cols-2 row-cols-sm-3">
+              {Array.from({ length: 3 }).map((_, index) => (
+                <ProductSkeleton key={index} />
+              ))}
+            </Row>
+          ) : (
+            <Swiper
+              modules={[Pagination, Autoplay]}
+              spaceBetween={12}
+              slidesPerView={2.2}
+              breakpoints={{
+                480: { slidesPerView: 2.8 },
+                576: { slidesPerView: 3.2 },
+                768: { slidesPerView: 4.2 },
+              }}
+              pagination={{ clickable: true }}
+              className="pb-5"
+            >
+              {products.map((product) => (
+                <SwiperSlide key={product.id} className="d-flex h-auto">
+                  <MiniCard product={product} />
+                </SwiperSlide>
+              ))}
+            </Swiper>
+          )
         ) : (
           <Row className="g-3 row-cols-1 row-cols-md-3 row-cols-lg-5">
             {isLoading ? (

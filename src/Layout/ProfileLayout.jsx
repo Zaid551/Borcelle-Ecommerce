@@ -4,10 +4,12 @@ import SecondaryNavbar from '../Components/SecondaryNavbar'
 import MyWebsiteFooter from '../Components/MyWebsiteFooter'
 import { Col, Container, Row } from 'react-bootstrap'
 import { CaretLeftFill } from 'react-bootstrap-icons'
+import ScrollToTop from '../Components/ScrollToTop'
 
 const ProfileLayout = ({children , showBanner= false, showSecondaryNavbar = true, showSubscribe = true, showContent = true, title}) => {
   return (
     <>
+    <ScrollToTop />
       <header>
         <MyWebsiteNavbar />
         {showSecondaryNavbar && <SecondaryNavbar />}

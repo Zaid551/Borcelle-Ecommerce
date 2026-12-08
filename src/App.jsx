@@ -14,10 +14,9 @@ import { useContext } from 'react';
 import { AuthContext } from './Contexts/AuthContext';
 
 const Home = lazy(() => import('./Pages/Home/Home'));
-const Login = lazy(() => import('./User/Login'));
 const Products = lazy(() => import('./Pages/Products'));
+const AuthPage = lazy(() => import('./User/AuthPage'));
 const Verify = lazy(() => import('./User/Verify'));
-const SignUp = lazy(() => import('./User/SignUp'));
 const Profile = lazy(() => import('./User/Profile'));
 const Terms = lazy(() => import('./Help/Terms'));
 const Contact = lazy(() => import('./Help/Contact'));
@@ -214,40 +213,19 @@ const App = () => {
 										</ProfileLayout>
 									}
 								/>
-								<Route
-									path="login"
-									element={
-										<AuthLayout>
-											<Login />
-										</AuthLayout>
-									}
-								/>
-								<Route
-									path="signUp"
-									element={
-										<AuthLayout>
-											<SignUp />
-										</AuthLayout>
-									}
-								/>
-								<Route
-									path="verify"
-									element={
-										<AuthLayout>
-											<Verify />
-										</AuthLayout>
-									}
-								/>
+							<Route element={<AuthLayout />}>
+								<Route path="login" element={<AuthPage />} />
+								<Route path="signUp" element={<AuthPage />} />
+								<Route path="verify" element={<Verify />} />
 								<Route
 									path="checkout"
 									element={
 										<ProtectedRoute>
-											<AuthLayout>
-												<Checkout />
-											</AuthLayout>
+											<Checkout />
 										</ProtectedRoute>
 									}
 								/>
+							</Route>
 							</Route>
 							<Route path="/admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
 								<Route index element={<AdminHome />} />

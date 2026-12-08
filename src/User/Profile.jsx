@@ -1,5 +1,5 @@
 import { Row, Col, Button, Alert, Form, Tab, Nav, Modal, Spinner, Table, Card, Badge } from "react-bootstrap";
-import { CaretRightFill, Cash, PencilSquare, ExclamationCircle, ExclamationSquare, BoxArrowRight, Telephone, GeoAltFill, PhoneFill, BuildingFill, SignpostSplitFill, Pencil, PencilFill, GeoFill, Trash3Fill, CartCheckFill, CartDashFill, Cart, CartFill, CartPlusFill, BoxFill, BookmarksFill, Map, MapFill, Eye, ThreeDotsVertical, EyeFill, EmojiFrownFill, Calendar4Event, TicketPerforated, HeartFill } from "react-bootstrap-icons";
+import { CaretRightFill, CaretDownFill, CaretUpFill, Cash, PencilSquare, ExclamationCircle, ExclamationSquare, BoxArrowRight, Telephone, GeoAltFill, PhoneFill, BuildingFill, SignpostSplitFill, Pencil, PencilFill, GeoFill, Trash3Fill, CartCheckFill, CartDashFill, Cart, CartFill, CartPlusFill, BoxFill, BookmarksFill, Map, MapFill, Eye, ThreeDotsVertical, EyeFill, EmojiFrownFill, Calendar4Event, TicketPerforated, HeartFill } from "react-bootstrap-icons";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useContext, useEffect, useState } from "react";
 import { AuthContext } from "../Contexts/AuthContext";
@@ -14,6 +14,14 @@ import { api_config } from '../Config/API';
 const Profile = () => { 
   const location = useLocation()
   const [key, setKey] = useState("account");
+  const [showMobileMenu, setShowMobileMenu] = useState(false);
+  const tabLabels = {
+    account: "My Account",
+    address: "My Addresses",
+    orders: "My Orders",
+    product: "My Products",
+    wishlist: "My Wishlist",
+  };
   useEffect(() => {
   const hash = location.hash.replace('#', '');
   if (hash) {
@@ -530,54 +538,160 @@ if (loading) return (<>
   </>)
   return (
     <div className='bg-white border' style={{borderRadius: "0 0 20px 20px"}}>
-      <Tab.Container id="profile-tabs" activeKey={key} onSelect={(k) => setKey(k)}>
-        <Row className="justify-content-between px-4 py-4">
+      <Tab.Container
+        id="profile-tabs"
+        activeKey={key}
+        onSelect={(k) => {
+          setKey(k);
+          setShowMobileMenu(false);
+        }}
+      >
+        <Row className="justify-content-between px-4 py-4 gap-3 gap-lg-0">
           {/* Sidebar */}
           <Col lg={3} md={4}>
-            <div className="bg-white border rounded-3 p-4 shadow-sm h-100 text-center">
-              <div className="profile-img-container  position-relative d-inline-block mb-3">
-                <img
+            <div className="profile-sidebar-card bg-white border rounded-3 p-4 shadow-sm h-100 text-center">
+
+              {/* Mobile Profile Toggle */}
+              <Button
+                variant="light"
+                className="d-md-none w-100 d-flex align-items-center justify-content-between border rounded-3 p-3 mb-3 shadow-none"
+                onClick={() => setShowMobileMenu(prev => !prev)}
+                aria-expanded={showMobileMenu}
+              >
+                <div className="d-flex align-items-center gap-3 text-start">
+                  <img
+                    src={userInfo?.data?.image || defaultAvatar}
+                    alt="Profile"
+                    className="rounded-circle pink-border"
+                    style={{
+                      width: "55px",
+                      height: "55px",
+                      objectFit: "cover",
+                      border: "2px solid #e91e63",
+                    }}
+                  />
+
+                  <div className="min-w-0">
+                    <h6 className="fw-bold mb-1 text-dark text-truncate">
+                      {userUpdate.name || userInfo?.data?.name || "User Name"}
+                    </h6>
+                    <small className="text-muted">
+                      {userInfo?.data?.email || ""}
+                    </small>
+                  </div>
+                </div>
+
+                {showMobileMenu ? (
+                  <CaretUpFill className="pink-color flex-shrink-0" />
+                ) : (
+                  <CaretDownFill className="pink-color flex-shrink-0" />
+                )}
+              </Button>
+
+              {/* Desktop Profile Info */}
+              <div className="d-none d-md-block">
+                <div className="profile-img-container position-relative d-inline-block mb-3">
+                  <img
                     src={userInfo?.data?.image || defaultAvatar}
                     alt="Profile"
                     className="rounded-circle pink-border shadow-sm"
-                    style={{ width: '120px', height: '120px', objectFit: 'cover', border: '3px solid #e91e63' }}
-                />
-                <div className="position-absolute bottom-0 end-0 pink-bg text-white rounded-circle p-1 border border-white" style={{ cursor: 'pointer' }}>
+                    style={{
+                      width: "120px",
+                      height: "120px",
+                      objectFit: "cover",
+                      border: "3px solid #e91e63",
+                    }}
+                  />
+
+                  <div
+                    className="position-absolute bottom-0 end-0 pink-bg text-white rounded-circle p-1 border border-white"
+                    style={{ cursor: "pointer" }}
+                  >
                     <PencilSquare size={18} />
+                  </div>
                 </div>
+
+                <h5 className="fw-bold mb-4 border-bottom pb-3">
+                  {userUpdate.name || userInfo?.data?.name || "User Name"}
+                </h5>
               </div>
-              <h5 className="fw-bold mb-4 border-bottom pb-3">{userUpdate.name || userInfo?.data?.name  || "User Name"}</h5>
-              <Nav variant="pills" className="flex-column align-items-start text-start custom-nav-pills ">
-                <Nav.Item className="w-100">
-                  <Nav.Link eventKey="account" href="#account" className="py-3 d-flex justify-content-between align-items-center gap-5 w-100">
-                    Account <CaretRightFill className="arrow-icon" />
-                  </Nav.Link>
-                </Nav.Item>
-                <Nav.Item className="w-100">
-                  <Nav.Link eventKey="address" href="#address" className="py-3 d-flex justify-content-between align-items-center gap-5 w-100">
-                    Address <GeoAltFill className="arrow-icon" />
-                  </Nav.Link>
-                </Nav.Item>
-                <Nav.Item className="w-100">
-                  <Nav.Link eventKey="orders" href="#orders" className="py-3 d-flex justify-content-between align-items-center gap-5 w-100">
-                    Orders <CartCheckFill className="arrow-icon" />
-                  </Nav.Link>
-                </Nav.Item>
-                <Nav.Item className="w-100">
-                  <Nav.Link eventKey="product" href="#product" className="py-3 d-flex justify-content-between align-items-center gap-5 w-100">
-                    Products <BoxFill className="arrow-icon" />
-                  </Nav.Link>
-                </Nav.Item>
-                <Nav.Item className="w-100">
-                  <Nav.Link eventKey="wishlist" href="#wishlist" className="py-3 d-flex justify-content-between align-items-center gap-5 w-100">
-                    Wishlist <HeartFill className="arrow-icon" />
-                  </Nav.Link>
-                </Nav.Item>
-                <Button onClick={handleLogout} 
-                  variant="link" className="text-danger text-decoration-none text-start py-3 px-3 mt-3 fw-bold border-0">
-                  <BoxArrowRight className="me-2" /> Log Out
-                </Button>
-              </Nav>
+
+              {/* Navigation Tabs */}
+              <div
+                className={`mobile-profile-menu ${
+                  showMobileMenu ? "mobile-menu-open" : ""
+                }`}
+              >
+                <Nav
+                  variant="pills"
+                  className="flex-column align-items-stretch text-start custom-nav-pills w-100"
+                >
+                  <Nav.Item className="w-100">
+                    <Nav.Link
+                      eventKey="account"
+                      href="#account"
+                      className="py-3 d-flex justify-content-between align-items-center gap-3 w-100"
+                    >
+                      Account
+                      <CaretRightFill className="arrow-icon" />
+                    </Nav.Link>
+                  </Nav.Item>
+
+                  <Nav.Item className="w-100">
+                    <Nav.Link
+                      eventKey="address"
+                      href="#address"
+                      className="py-3 d-flex justify-content-between align-items-center gap-3 w-100"
+                    >
+                      Address
+                      <GeoAltFill className="arrow-icon" />
+                    </Nav.Link>
+                  </Nav.Item>
+
+                  <Nav.Item className="w-100">
+                    <Nav.Link
+                      eventKey="orders"
+                      href="#orders"
+                      className="py-3 d-flex justify-content-between align-items-center gap-3 w-100"
+                    >
+                      Orders
+                      <CartCheckFill className="arrow-icon" />
+                    </Nav.Link>
+                  </Nav.Item>
+
+                  <Nav.Item className="w-100">
+                    <Nav.Link
+                      eventKey="product"
+                      href="#product"
+                      className="py-3 d-flex justify-content-between align-items-center gap-3 w-100"
+                    >
+                      Products
+                      <BoxFill className="arrow-icon" />
+                    </Nav.Link>
+                  </Nav.Item>
+
+                  <Nav.Item className="w-100">
+                    <Nav.Link
+                      eventKey="wishlist"
+                      href="#wishlist"
+                      className="py-3 d-flex justify-content-between align-items-center gap-3 w-100"
+                    >
+                      Wishlist
+                      <HeartFill className="arrow-icon" />
+                    </Nav.Link>
+                  </Nav.Item>
+
+                  <Button
+                    onClick={handleLogout}
+                    variant="link"
+                    className="text-danger text-decoration-none text-start py-3 px-3 mt-3 fw-bold border-0"
+                  >
+                    <BoxArrowRight className="me-2" />
+                    Log Out
+                  </Button>
+                </Nav>
+              </div>
+
             </div>
           </Col>
           {/* Content */}
