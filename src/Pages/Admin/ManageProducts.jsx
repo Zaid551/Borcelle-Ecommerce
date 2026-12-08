@@ -43,7 +43,7 @@ const ManageProducts = () => {
         const ids = myRes.data ? myRes.data.map(p => p.id) : [];
         setMyProductIds(ids);
 
-        // 2. جلب كل المنتجات (أو منتجات الصفحة الحالية) للعرض
+    
         return ProductService.getAllProducts({ page: page });
       })
       .then(allRes => {
