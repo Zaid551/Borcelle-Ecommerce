@@ -6,12 +6,16 @@ export const ProductService = {
   getAllProducts: function(filters = {}) {
     const { page = 1, limit = 15, categoryId, minPrice, maxPrice, token, mine, search } = filters;
     
-    let url = `${base_url}${productPath}?page=${page}&per_page=${limit}`
-    if (categoryId) url += `&category_id=${categoryId}`;
-    if (minPrice !== undefined) url += `&min_price=${Number(minPrice)}`;
-    if (maxPrice !== undefined) url += `&max_price=${Number(maxPrice)}`;
-    if (mine) url += `&mine=${mine}`;
-    if (search) url += `&search=${search}`;
+    const params = new URLSearchParams();
+    params.append('page', page);
+    params.append('per_page', limit);
+    
+    if (categoryId) params.append('category_id', categoryId);
+    if (minPrice !== undefined) params.append('min_price',  Number(minPrice))
+    if (maxPrice !== undefined) params.append('max_price',  Number(maxPrice))
+    if (mine) params.append('mine', mine);
+    if (search) params.append('search', search);
+    let url = `${base_url}${productPath}?${params.toString()}`
     return fetch(url,{
       method: "GET",
       headers: {
@@ -20,8 +24,7 @@ export const ProductService = {
         "Authorization": `Bearer ${token}`, 
         "Accept-Language": "en"
       }
-    })
-      .then(res => this.handleResponse(res))
+    }).then(res => this.handleResponse(res))
   },
   getProductById: function(id) {
     return fetch(`${base_url}${productPath}/${id}`)

@@ -1,7 +1,3 @@
-/* ================= Auth layout (Login / Sign up / Verify / Checkout) =================
-   كلاسات جديدة بالكامل (auth-shell, auth-panel, auth-main, auth-card, auth-form, auth-field)
-   فما بتتعارض مع قواعد .auth-left / .auth-info / .auth-right القديمة بـ App.css. */
-
 .auth-shell {
   display: flex;
   min-height: 100vh;
@@ -50,7 +46,6 @@
   font-size: clamp(1rem, 1.6vw, 1.6rem);
 }
 
-/* الشاشات الكبيرة: البانل ثابت وإنت بتعمل scroll للفورم */
 @media (min-width: 992px) {
   .auth-shell:not(.auth-shell--checkout) .auth-panel {
     position: sticky;
@@ -75,7 +70,6 @@
   max-width: 440px;
   min-width: 0;
 }
-/* Login / Sign up / Verify: الجهة اليمين بيضا والفورم مرتاح عليها بدون كارد إضافي */
 .auth-shell:not(.auth-shell--checkout) .auth-main {
   background: #fff;
 }
@@ -98,63 +92,80 @@
 }
 
 /* ---------- Tabs (Log in | Sign up) ---------- */
+
+/* ---------- Tabs ---------- */
 .auth-tabs {
   display: flex;
   gap: 4px;
   padding: 4px;
   margin-bottom: 32px;
-  background: #f1f3f5;
+  background: #d2d2d2;
   border-radius: 12px;
 }
+
 .auth-tab {
   flex: 1;
   border: 0;
   padding: 10px 12px;
   border-radius: 9px;
   background: transparent;
-  color: #6c757d;
+  color: #555;
   font-weight: 600;
   transition: background .2s, color .2s, box-shadow .2s;
 }
+
 .auth-tab.active {
-  background: #fff;
+  background: #f8f8f8;
   color: var(--pink-color);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, .12);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .10);
 }
 
-/* ---------- Input field: طبقة وحدة بدل (بوكس جوا بوكس) ---------- */
+/* ---------- Input fields ---------- */
 .auth-field {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 4px 14px;
-  border: 1px solid #dee2e6;
+  border: 1px solid #c9c9c9;
   border-radius: 10px;
-  background: #fff;
-  transition: border-color .2s, box-shadow .2s;
+  background: #f5f5f5;
+  transition: border-color .2s, box-shadow .2s, background .2s;
 }
+
 .auth-field:focus-within {
+  background: #fff;
   border-color: var(--pink-color);
   box-shadow: 0 0 0 3px rgba(240, 52, 93, .12);
 }
+
 .auth-field .form-control {
   height: 46px;
   padding-inline: 0;
   background: transparent !important;
   border: 0;
   box-shadow: none;
+  color: #343434;
 }
+
+.auth-field .form-control::placeholder {
+  color: #858585;
+  opacity: 1;
+}
+
 .auth-field .form-control:disabled {
   background: transparent !important;
   opacity: .6;
 }
+
 .auth-field .input-group-text {
   padding: 0;
   background: transparent !important;
   border: 0;
+  color: #777;
 }
 
-/* ---------- Checkout variant: المحتوى بياخد العرض كامل ومن فوق ---------- */
+
+/* ---------- Checkout variant ---------- */
 .auth-shell--checkout {
   min-height: 70vh;
 }
@@ -181,7 +192,7 @@
     width: 100%;
     padding: 20px 16px;
   }
-  /* بانر مصغّر: لوغو + النص بحجم أصغر */
+ 
   .auth-shell:not(.auth-shell--checkout) .auth-panel-logo {
     width: 88px;
   }
@@ -212,5 +223,237 @@
 @media (max-width: 768px) {
   .auth-form .resend {
     font-size: 16px !important;
+  }
+}
+
+/* ==============================
+   CHECKOUT - AUTH STYLE
+================================= */
+
+.auth-shell--checkout .auth-main {
+  background: #fff;
+}
+
+.auth-shell--checkout .checkout-content {
+  width: 100%;
+  max-width: 100%;
+  padding: 24px 12px;
+  background: #fff;
+}
+
+/* Product items */
+.auth-shell--checkout .checkout-item {
+  padding: 18px 0;
+  border-bottom: 1px solid #e9e9e9;
+}
+
+.auth-shell--checkout .checkout-product-image {
+  width: 100%;
+  max-width: 85px;
+  height: 90px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #f5f5f5;
+}
+
+.auth-shell--checkout .checkout-product-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.auth-shell--checkout .checkout-product-name {
+  font-size: 1rem;
+  line-height: 1.4;
+  color: #343434;
+  overflow-wrap: anywhere;
+}
+
+.auth-shell--checkout .checkout-product-description {
+  font-size: .85rem;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.auth-shell--checkout .checkout-item .quantity-box {
+  white-space: nowrap;
+  background: #f5f5f5;
+  border-color: #c9c9c9 !important;
+}
+
+.auth-shell--checkout .checkout-item .pink-color {
+  font-size: .95rem;
+  overflow-wrap: anywhere;
+}
+
+/* Section headings */
+.auth-shell--checkout .checkout-content h4,
+.auth-shell--checkout .checkout-content h5 {
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+/* Form labels */
+.auth-shell--checkout .checkout-content .form-label {
+  color: #343434;
+  font-weight: 600;
+}
+
+/* Inputs - same Auth style */
+.auth-shell--checkout .checkout-content .form-select,
+.auth-shell--checkout .checkout-content .form-control {
+  min-height: 46px;
+  padding: 10px 14px;
+  background-color: #f5f5f5;
+  border: 1px solid #c9c9c9;
+  border-radius: 10px;
+  color: #343434;
+  font-size: .95rem;
+  box-shadow: none;
+  transition: all .2s ease;
+}
+
+.auth-shell--checkout .checkout-content .form-select:focus,
+.auth-shell--checkout .checkout-content .form-control:focus {
+  background-color: #fff;
+  border-color: var(--pink-color);
+  box-shadow: 0 0 0 3px rgba(240, 52, 93, .12);
+}
+
+.auth-shell--checkout .checkout-content .form-control::placeholder {
+  color: #858585;
+  opacity: 1;
+}
+
+.auth-shell--checkout .checkout-content textarea.form-control {
+  min-height: 90px;
+  resize: vertical;
+}
+
+/* Selected address */
+.auth-shell--checkout .checkout-address-details {
+  padding: 14px;
+  margin-top: 10px;
+  background: #f5f5f5;
+  border: 1px solid #c9c9c9;
+  border-radius: 10px;
+  color: #666;
+}
+
+/* Order options */
+.auth-shell--checkout .checkout-content .order-options {
+  border-color: #e9e9e9 !important;
+}
+
+/* Billing - no card background */
+.auth-shell--checkout .checkout-content .billing-details {
+  min-width: 0;
+  padding: 24px 0 0;
+  background: transparent;
+  border-radius: 0;
+}
+
+.auth-shell--checkout .checkout-content .billing-details h4,
+.auth-shell--checkout .checkout-content .billing-details h3 {
+  margin-bottom: 0;
+}
+
+.auth-shell--checkout .checkout-content .billing-details span {
+  font-size: 1.1rem;
+}
+
+/* Confirm button */
+.auth-shell--checkout .checkout-content .send-btn {
+  font-size: 1rem;
+  border-radius: 10px;
+}
+
+/* Tablet */
+@media (max-width: 991.98px) {
+  .auth-shell--checkout .checkout-product-image {
+    max-width: 75px;
+    height: 80px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 575.98px) {
+  .auth-shell--checkout .checkout-content {
+    padding: 24px 12px;
+  }
+
+  .auth-shell--checkout .checkout-item {
+    padding: 14px 0;
+    row-gap: 10px !important;
+  }
+
+  .auth-shell--checkout .checkout-product-image {
+    max-width: 68px;
+    height: 72px;
+  }
+
+  .auth-shell--checkout .checkout-product-name {
+    font-size: .9rem;
+  }
+
+  .auth-shell--checkout .checkout-product-description {
+    font-size: .78rem;
+  }
+
+  .auth-shell--checkout .checkout-item .pink-color {
+    font-size: .9rem;
+  }
+
+  .auth-shell--checkout .checkout-item .quantity-box {
+    font-size: .8rem;
+    padding: 5px 8px !important;
+  }
+
+  .auth-shell--checkout .checkout-item .quantity-box svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .auth-shell--checkout .checkout-content .order-options {
+    padding-top: 20px !important;
+  }
+
+  .auth-shell--checkout .checkout-content .billing-details {
+    padding-top: 20px;
+  }
+
+  .auth-shell--checkout .checkout-content .billing-details span {
+    font-size: .95rem;
+  }
+
+  .auth-shell--checkout .checkout-content .billing-details h4 {
+    font-size: 1.1rem;
+  }
+
+  .auth-shell--checkout .checkout-content .billing-details h3 {
+    font-size: 1.4rem;
+  }
+
+  .auth-shell--checkout .checkout-content .send-btn {
+    font-size: 1rem;
+    padding: 12px !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .auth-shell--checkout .checkout-product-image {
+    max-width: 58px;
+    height: 64px;
+  }
+
+  .auth-shell--checkout .checkout-product-name {
+    font-size: .82rem;
+  }
+
+  .auth-shell--checkout .checkout-product-description {
+    font-size: .72rem;
   }
 }

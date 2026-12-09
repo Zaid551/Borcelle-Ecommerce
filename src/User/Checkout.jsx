@@ -8,7 +8,8 @@ import { api_config } from '../Config/API';
 const Checkout = () => {
   const navigate = useNavigate()
   const { cartItems, total, tax, discount, subTotal, handleRemoveItem, clearCart, couponCode } = useCart(); // جلب البيانات الحقيقية  // const cartItems = [
-  const [loading, setLoading] = useState(true); 
+  const [loading, setLoading] = useState(true);
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [addresses, setAddresses] = useState([]); 
   const [addressId, setAddressId] = useState('');
   const [paymentType, setPaymentType] = useState('CASH');
@@ -16,7 +17,7 @@ const Checkout = () => {
   const base_url = api_config.BASE_URL
   const addressPath = api_config.ENDPOINTS.ADDRESS
   const orderPath = api_config.ENDPOINTS.ORDER
-  const parsedData = JSON.parse(localStorage.getItem('userData'));
+  const parsedData = JSON.parse(localStorage.getItem('userData') || '{}');
   const currentToken = parsedData.data?.token;
   useEffect(()=>{
     const callAddressApi = () =>{
@@ -81,6 +82,7 @@ const [modalConfig, setModalConfig] = useState({
         address_id: addressId,
         coupon_code: couponCode 
       };
+    setCheckoutLoading(true);
     fetch(`${base_url}${orderPath}`, { 
     method: "POST",
     headers: {
@@ -121,37 +123,52 @@ const [modalConfig, setModalConfig] = useState({
   })
   .finally(()=>{
     setLoading(false);
+    setCheckoutLoading(false);
   })
 }
 const selectedAddress = addresses.find(a => a.id === parseInt(addressId));
   return (
-    <div className="checkout-card p-3 p-md-5 rounded-4 shadow-sm" >
+    <div className="checkout-content py-4 py-md-5" >
       <div className="cart-items-list mb-4">
         {cartItems.map((item) => (
-          <Row key={item.id} className="align-items-center mb-4 text-start g-0">
-            <Col xs={3}>
-              <div style={{width: "72px", height: "87px"}}>
-                <Image src={item.product?.image || item.img} alt={item.product?.name} rounded className="bg-light p-1 w-100" style={{width: "100%", height: "100%", objectFit: "cover"}}/>
+          <Row key={item.id} className="checkout-item align-items-center mb-4 text-start g-2">
+            <Col xs={3} sm={2} md={2}>
+              <div className="checkout-product-image">
+                <Image
+                  src={item.product?.image || item.img}
+                  alt={item.product?.name || 'Product'}
+                  rounded
+                  className="bg-light p-1 w-100 h-100"
+                />
               </div>
             </Col>
-            <Col xs={5} >
-              <h6 className="fw-bold mb-1 " style={{ fontSize: '18px' }}>{item.product?.name}</h6>
-              <p className="gray mb-0" style={{ fontSize: '16px' }}>{item.product?.description}</p>
+            <Col xs={9} sm={5} md={5}>
+              <h6 className="fw-bold mb-1 checkout-product-name">
+  {item.product?.name}
+</h6>
+              <p className="gray mb-0 checkout-product-description">
+  {item.product?.description}
+</p>
             </Col>
-            <Col xs={1} className="text-center px-0 ms-3">
-              <div className="quantity-box border rounded py-1 px-2 small d-flex align-items-center gap-3">{item.quantity}
-                <Button variant="link" className="p-0 text-danger" onClick={() => handleRemoveItem(item.id)}>
-                  <Trash3Fill size={18} className='text-danger'/>
-                </Button>
-              </div>
+            <Col xs={6} sm={3} md={3} className="text-center">
+              <div className="quantity-box border rounded py-2 px-2 small d-inline-flex align-items-center gap-2">
+  {item.quantity}
+  <Button
+    variant="link"
+    className="p-0 text-danger"
+    onClick={() => handleRemoveItem(item.id)}
+  >
+    <Trash3Fill size={16} className="text-danger" />
+  </Button>
+</div>
             </Col>
-            <Col xs={2} className="text-end">
+            <Col xs={6} sm={2} md={2} className="text-end">
               <span className="pink-color fw-bold small">${item.product?.price}</span>
             </Col>
           </Row>
         ))}
       </div>
-      <div className="order-options border-top pt-4 mb-4 text-start">
+      <div className="order-options pt-4 mb-4 text-start">
         <Row>
           <Col md={12} className="mb-3">
             <Form.Label className="fw-bold">
@@ -177,7 +194,7 @@ const selectedAddress = addresses.find(a => a.id === parseInt(addressId));
                   ))}
                 </Form.Select>
                 {addressId && (
-            <div className="mt-2 p-3 bg-white rounded-3  text-muted border">
+            <div className="mt-2 checkout-address-details">
               {selectedAddress && (
                 <div className='d-flex flex-column gap-2'>
                   <span>
@@ -246,10 +263,20 @@ const selectedAddress = addresses.find(a => a.id === parseInt(addressId));
           <h3 className="pink-color fw-bold">${total}</h3>
         </div>
 
-        <Button onClick={handleCheckout}
-          className="send-btn bg-pink w-100 py-3 fw-bold border-0 send-btn">
-          Confirm Payment
-        </Button>
+        <Button
+  onClick={handleCheckout}
+  disabled={checkoutLoading || loading}
+  className="send-btn w-100 py-3 fw-bold border-0"
+>
+  {checkoutLoading ? (
+    <>
+      <Spinner size="sm" className="me-2" />
+      Processing...
+    </>
+  ) : (
+    'Confirm Payment'
+  )}
+</Button>
         <DynamicModal 
           show= {modalConfig.show}
           handleClose={() => setModalConfig({ ...modalConfig, show: false })}

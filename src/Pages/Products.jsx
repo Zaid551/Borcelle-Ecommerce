@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import {
 	Breadcrumb,
 	Col,
@@ -10,12 +10,12 @@ import {
 	Form,
 	ButtonGroup,
 	Spinner,
+	Offcanvas,
 } from 'react-bootstrap';
 import {
 	Grid3x3GapFill,
 	ListUl,
 	Filter,
-	FilterLeft,
 	SearchHeart,
 } from 'react-bootstrap-icons';
 import Slider from 'rc-slider';
@@ -31,6 +31,7 @@ const Products = () => {
 	const [isLoading, setIsLoading] = useState(false);
 	const [isLoadingCategory, setIsLoadingCategory] = useState(false);
 	const [meta, setMeta] = useState(null);
+	const [sortBy, setSortBy] = useState('featured');
 	const [isMobile, setIsMobile] = useState(window.innerWidth < 992);
 	useEffect(() => {
 		const handleResize = () => setIsMobile(window.innerWidth < 992);
@@ -44,16 +45,35 @@ const Products = () => {
 		setViewMode(mode);
 		localStorage.setItem('productView', mode);
 	};
-	const [priceRange, setPriceRange] = useState([0, 99999]);
+	const DEFAULT_PRICE_RANGE = [0, 100000];
 
-	const handleSliderChange = value => {
-		setPriceRange(value);
-	};
+	const [priceRange, setPriceRange] = useState(DEFAULT_PRICE_RANGE);
+	const [appliedPriceRange, setAppliedPriceRange] =
+		useState(DEFAULT_PRICE_RANGE);
+
+	const [showMobileFilters, setShowMobileFilters] = useState(false);
 
 	const handleInputChange = (index, e) => {
-		const newValue = [...priceRange];
-		newValue[index] = Number(e.target.value);
-		setPriceRange(newValue);
+		const rawValue = e.target.value;
+
+		// Ignore empty values while editing
+		if (rawValue === '') return;
+
+		const value = Number(rawValue);
+
+		if (!Number.isFinite(value)) return;
+
+		const newRange = [...priceRange];
+
+		if (index === 0) {
+			// Minimum price
+			newRange[0] = Math.max(0, Math.min(value, priceRange[1]));
+		} else {
+			// Maximum price
+			newRange[1] = Math.min(100000, Math.max(value, priceRange[0]));
+		}
+
+		setPriceRange(newRange);
 	};
 	/////////////
 	const getToken = () => {
@@ -67,8 +87,15 @@ const Products = () => {
 	const [searchParams, setSearchParams] = useSearchParams();
 	const selectedCategory = Number(searchParams.get('category')) || null;
 	const setSelectedCategory = id => {
-		if (id) setSearchParams({ category: id });
-		else setSearchParams({});
+		const params = new URLSearchParams(searchParams);
+
+		if (id) {
+			params.set('category', id);
+		} else {
+			params.delete('category');
+		}
+
+		setSearchParams(params);
 	};
 
 	const callCategoryApi = async (page = 1, signal) => {
@@ -114,38 +141,95 @@ const Products = () => {
 		return () => controller.abort();
 	}, []);
 
-	/////Call Products
-	const [allProducts, setAllProducts] = useState([]);
-	const callProductApi = (page = 1) => {
-		setIsLoading(true);
-		ProductService.getAllProducts({
-			page: page,
-			categoryId: selectedCategory,
-			minPrice: priceRange[0],
-			maxPrice: priceRange[1],
-			token: token,
-		})
-			.then(data => {
-				if (data.data) {
-					setAllProducts(data.data);
-					setMeta(data.meta);
-				}
-			})
-			.catch(err => {
-				console.error('Error fetching data:', err);
-			})
-			.finally(() => {
-				setIsLoading(false);
-			});
-	};
-	useEffect(() => {
-		callProductApi(1, selectedCategory);
-	}, [selectedCategory]);
-	const displayProducts = allProducts.filter(product => {
-		const price = Number(product.price);
-		return price >= priceRange[0] && price <= priceRange[1];
-	});
+	///// Call Products
 
+	const [allProducts, setAllProducts] = useState([]);
+
+	const latestRequest = useRef(0);
+
+	const callProductApi = useCallback(
+		(page = 1, range = appliedPriceRange) => {
+			const requestId = ++latestRequest.current;
+
+			setIsLoading(true);
+
+			ProductService.getAllProducts({
+				page,
+				categoryId: selectedCategory,
+				minPrice: range[0],
+				maxPrice: range[1],
+				token,
+			})
+				.then(data => {
+					if (requestId !== latestRequest.current) return;
+
+					if (Array.isArray(data.data)) {
+						setAllProducts(data.data);
+						setMeta(data.meta);
+					}
+				})
+				.catch(err => {
+					if (requestId === latestRequest.current) {
+						console.error('Error fetching products:', err);
+					}
+				})
+				.finally(() => {
+					if (requestId === latestRequest.current) {
+						setIsLoading(false);
+					}
+				});
+		},
+		[selectedCategory, token, appliedPriceRange],
+	);
+
+	useEffect(() => {
+		callProductApi(1);
+	}, [callProductApi]);
+
+	const displayProducts = useMemo(() => {
+		return allProducts.filter(product => {
+			const price = Number(product.price);
+
+			return price >= appliedPriceRange[0] && price <= appliedPriceRange[1];
+		});
+	}, [allProducts, appliedPriceRange]);
+
+	const sortedProducts = useMemo(() => {
+		if (sortBy === 'featured') {
+			return displayProducts;
+		}
+
+		const products = [...displayProducts];
+
+		switch (sortBy) {
+			case 'price-low':
+				return products.sort((a, b) => Number(a.price) - Number(b.price));
+
+			case 'price-high':
+				return products.sort((a, b) => Number(b.price) - Number(a.price));
+
+			default:
+				return products;
+		}
+	}, [displayProducts, sortBy]);
+
+	const activeFiltersCount = [
+		selectedCategory !== null,
+		appliedPriceRange[0] !== DEFAULT_PRICE_RANGE[0] ||
+			appliedPriceRange[1] !== DEFAULT_PRICE_RANGE[1],
+	].filter(Boolean).length;
+
+	const handleApplyFilters = () => {
+		setAppliedPriceRange([...priceRange]);
+		setShowMobileFilters(false);
+	};
+
+	const handleResetFilters = () => {
+		setPriceRange([...DEFAULT_PRICE_RANGE]);
+		setAppliedPriceRange([...DEFAULT_PRICE_RANGE]);
+		setSelectedCategory(null);
+		setShowMobileFilters(false);
+	};
 	return (
 		<>
 			{isMobile ? (
@@ -165,32 +249,33 @@ const Products = () => {
 										<Form className="d-flex justify-content-center align-items-center border border-1 rounded-2 text-dark bg-white">
 											<Form.Select
 												size="sm"
+												value={sortBy}
+												onChange={e => setSortBy(e.target.value)}
 												className="border-0 shadow-none bg-transparent ps-2 pe-0 py-2"
 												style={{ fontSize: '13px' }}
+												aria-label="Sort products"
 											>
-												<option>Sort: Newest</option>
+												<option value="featured">Sort: Featured</option>
 												<option value="price-low">Price: Low</option>
 												<option value="price-high">Price: High</option>
-												<option value="newest">Newest</option>
 											</Form.Select>
-
-											<FilterLeft size={16} className="text-secondary pe-1" />
 										</Form>
 									</div>
 
 									<div className="d-flex align-items-center flex-nowrap gap-1 flex-shrink-0">
-										<div
-											className="d-flex justify-content-between align-items-center border border-1 rounded-2 px-2 text-center text-dark bg-white"
+										<Button
+											variant="white"
+											onClick={() => setShowMobileFilters(true)}
+											className="d-flex justify-content-between align-items-center border rounded-2 px-2 text-dark flex-shrink-0"
 											style={{
-												cursor: 'pointer',
 												height: '36px',
-												minWidth: '80px',
+												minWidth: '85px',
 												fontSize: '13px',
 											}}
 										>
-											Filter(0)
-											<Filter size={16} className="text-secondary ms-1" />
-										</div>
+											Filter ({activeFiltersCount})
+											<Filter size={26} className="text-secondary ms-1" />
+										</Button>
 
 										<ButtonGroup
 											size="sm"
@@ -225,6 +310,163 @@ const Products = () => {
 								</div>
 							</Col>
 						</Row>
+
+						<Offcanvas
+							show={showMobileFilters}
+							onHide={() => setShowMobileFilters(false)}
+							placement="end"
+							className="product-filter-offcanvas"
+						>
+							<Offcanvas.Header closeButton className="border-bottom">
+								<Offcanvas.Title className="fw-bold">Filters</Offcanvas.Title>
+							</Offcanvas.Header>
+
+							<Offcanvas.Body className="d-flex flex-column">
+								<Accordion defaultActiveKey={['0', '1']} alwaysOpen flush>
+									{/* Category Filter */}
+									<Accordion.Item eventKey="0">
+										<Accordion.Header>Category</Accordion.Header>
+
+										<Accordion.Body>
+											{isLoadingCategory ? (
+												<div className="text-center py-4">
+													<Spinner
+														animation="border"
+														size="sm"
+														variant="danger"
+													/>
+												</div>
+											) : (
+												<ul className="list-unstyled mb-0">
+													{categories.map(cat => (
+														<li key={cat.id}>
+															<Button
+																variant="link"
+																onClick={() => setSelectedCategory(cat.id)}
+																className={`nav-link py-2 ps-0 ${
+																	selectedCategory === cat.id
+																		? 'fw-semibold pink'
+																		: 'text-secondary'
+																}`}
+															>
+																{cat.name}
+															</Button>
+														</li>
+													))}
+
+													<li>
+														<Button
+															variant="link"
+															className="nav-link pink py-2 ps-0 fw-medium"
+															onClick={() => setSelectedCategory(null)}
+														>
+															See all
+														</Button>
+													</li>
+												</ul>
+											)}
+										</Accordion.Body>
+									</Accordion.Item>
+
+									{/* Price Filter */}
+									<Accordion.Item eventKey="1">
+										<Accordion.Header>Price Range</Accordion.Header>
+
+										<Accordion.Body>
+											<Row className="px-2 mb-4">
+												<Col xs={12}>
+													<Slider
+														range
+														min={0}
+														max={100000}
+														value={priceRange}
+														onChange={setPriceRange}
+														trackStyle={[{ backgroundColor: '#F0345D' }]}
+														handleStyle={[
+															{
+																borderColor: '#F0345D',
+																backgroundColor: '#fff',
+																boxShadow: 'none',
+															},
+															{
+																borderColor: '#F0345D',
+																backgroundColor: '#fff',
+																boxShadow: 'none',
+															},
+														]}
+													/>
+												</Col>
+											</Row>
+
+											<Row className="g-2">
+												<Col>
+													<Form.Label className="small">Min</Form.Label>
+
+													<Form.Control
+														type="number"
+														min={0}
+														max={priceRange[1]}
+														size="sm"
+														value={priceRange[0]}
+														onChange={e => {
+															const value = Number(e.target.value);
+
+															setPriceRange([
+																Math.max(0, Math.min(value, priceRange[1])),
+																priceRange[1],
+															]);
+														}}
+													/>
+												</Col>
+
+												<Col>
+													<Form.Label className="small">Max</Form.Label>
+
+													<Form.Control
+														type="number"
+														min={priceRange[0]}
+														max={100000}
+														size="sm"
+														value={priceRange[1]}
+														onChange={e => {
+															const value = Number(e.target.value);
+
+															setPriceRange([
+																priceRange[0],
+																Math.max(
+																	priceRange[0],
+																	Math.min(value, 100000),
+																),
+															]);
+														}}
+													/>
+												</Col>
+											</Row>
+										</Accordion.Body>
+									</Accordion.Item>
+								</Accordion>
+
+								<div className="mt-auto pt-4 border-top">
+									<div className="d-flex gap-2">
+										<Button
+											variant="outline-secondary"
+											className="flex-grow-1"
+											onClick={handleResetFilters}
+										>
+											Reset
+										</Button>
+
+										<Button
+											variant="danger"
+											className="flex-grow-1"
+											onClick={handleApplyFilters}
+										>
+											Apply Filters
+										</Button>
+									</div>
+								</div>
+							</Offcanvas.Body>
+						</Offcanvas>
 					</Container>
 				</div>
 			) : (
@@ -316,7 +558,7 @@ const Products = () => {
 																min={0}
 																max={100000}
 																value={priceRange}
-																onChange={handleSliderChange}
+																onChange={setPriceRange}
 																trackStyle={[{ backgroundColor: '#F0345D' }]}
 																handleStyle={[
 																	{
@@ -369,9 +611,9 @@ const Products = () => {
 													</Row>
 													<Button
 														variant="light"
-														className="btn btn-outline-danger w-100 "
+														className="btn btn-outline-danger w-100"
 														style={{ border: '1px solid #ddd' }}
-														onClick={() => callProductApi(1)}
+														onClick={handleApplyFilters}
 													>
 														Apply
 													</Button>
@@ -384,36 +626,23 @@ const Products = () => {
 							<Col lg={9}>
 								<Card className="mb-3 p-3 border shadow-sm d-flex flex-row align-items-center justify-content-between flex-wrap gap-3">
 									<div>
-										<span className="text-dark fw-normal fs-6">
-											Showing{' '}
-											<span className="fw-bold">{allProducts.length}</span> out
-											of {meta?.total || 0} items in
-											<span className="fw-bold ms-1">
-												{selectedCategory
-													? categories.find(cat => cat.id === selectedCategory)
-															?.name
-													: ' All Categories'}
-											</span>
+										Showing <strong>{displayProducts.length} </strong>
+										products on this page
+										<span className="text-muted ms-2">
+											({meta?.total || 0} total results)
 										</span>
 									</div>
 									<div className="d-flex align-items-center gap-3 flex-wrap">
-										<Form.Check
-											type="checkbox"
-											id="verified-only"
-											label="Verified only"
-											className="text-dark mb-0"
-											style={{ fontSize: '15px' }}
-											defaultChecked
-										/>
 										<Form.Select
 											size="sm"
+											value={sortBy}
+											onChange={e => setSortBy(e.target.value)}
 											className="shadow-none w-auto border text-dark"
 											style={{ minWidth: '120px' }}
 										>
-											<option>Featured</option>
+											<option value="featured">Featured</option>
 											<option value="price-low">Price: Low to High</option>
 											<option value="price-high">Price: High to Low</option>
-											<option value="newest">Newest Arrivals</option>
 										</Form.Select>
 										<ButtonGroup size="sm" className="border rounded">
 											<Button
@@ -450,7 +679,7 @@ const Products = () => {
 									) : (
 										<>
 											{displayProducts.length > 0 ? (
-												<Product viewMode={viewMode} data={displayProducts} />
+												<Product viewMode={viewMode} data={sortedProducts} />
 											) : (
 												<Col xs={12} className="text-center py-5 my-5 fade-in">
 													<div className="empty-state-container">
@@ -473,12 +702,9 @@ const Products = () => {
 														<Button
 															variant="outline-danger"
 															className="mt-3 px-4 py-2 rounded-pill"
-															onClick={() => {
-																setSelectedCategory(null);
-																setPriceRange([0, 999999]);
-															}}
+															onClick={handleResetFilters}
 														>
-															Resetting filters
+															Reset filters
 														</Button>
 													</div>
 												</Col>
@@ -490,6 +716,7 @@ const Products = () => {
 									<Pagination
 										meta={meta}
 										onPageChange={page => callProductApi(page)}
+										showingCount={displayProducts.length}
 									/>
 								</div>
 							</Col>
@@ -499,10 +726,42 @@ const Products = () => {
 			)}
 			<Container className="pb-lg-4 py-0">
 				{isMobile && (
-					<Row className="g-3 mb-4">
-						<Product viewMode={viewMode} data={displayProducts} />
-					</Row>
+					<>
+						{isLoading ? (
+							<div className="text-center py-5">
+								<Spinner animation="border" size="md" variant="danger" />
+								<p className="mt-3 text-muted">Loading products...</p>
+							</div>
+						) : sortedProducts.length > 0 ? (
+							<Row className="g-3 mb-4">
+								<Product viewMode={viewMode} data={sortedProducts} />
+							</Row>
+						) : (
+							<div className="text-center py-5">
+								<h5>No products found</h5>
+								<p className="text-muted">
+									Try changing your filters or resetting them.
+								</p>
+								<Button
+									variant="outline-danger"
+									className="mt-3 px-4 py-2 rounded-pill"
+									onClick={handleResetFilters}
+								>
+									Reset Filters
+								</Button>
+							</div>
+						)}
+
+						{!isLoading && sortedProducts.length > 0 && (
+							<Pagination
+								meta={meta}
+								onPageChange={page => callProductApi(page)}
+								showingCount={displayProducts.length}
+							/>
+						)}
+					</>
 				)}
+
 				<Row>
 					<Col xs={12}>
 						<RecommendedItems title="You may also like" />
