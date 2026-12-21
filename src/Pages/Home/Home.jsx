@@ -60,7 +60,7 @@ const HomePage = () => {
             limit={5}
             hasTimer={true}
             selectView='deal'
-            page={3}
+            page={2}
           />
         </Suspense>
       </LazySection>
